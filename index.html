@@ -4,61 +4,83 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0d2530">
-<title>Operative Log</title>
+<title>Operative record</title>
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon-192.png">
 <style>
 :root{
-  --bg:#edf1f3; --surface:#ffffff; --ink:#11202a; --muted:#5a6c77; --line:#d3dce1;
+  --bg:#edf1f3; --surface:#ffffff; --ink:#11202a; --muted:#566873; --line:#d3dce1;
   --accent:#0a6a76; --accent-ink:#ffffff; --film:#081117; --danger:#b3261e; --chip:#e1ebee;
+  --banner:#0d2530;
+  --h-bar:#c62828; --h-tint:#fde9e7; --h-on:#ffffff;
+  --m-bar:#f57c00; --m-tint:#fff0dc; --m-on:#1a1200;
+  --l-bar:#2e7d32; --l-tint:#e4f3e6; --l-on:#ffffff;
   color-scheme: light dark;
 }
 @media (prefers-color-scheme: dark){
-  :root{ --bg:#0e171c; --surface:#16222a; --ink:#e5edf1; --muted:#90a2ad; --line:#2a3a44;
-         --accent:#4fc4d1; --accent-ink:#04252a; --danger:#ff8f86; --chip:#21323c; }
+  :root{ --bg:#0e171c; --surface:#16222a; --ink:#e5edf1; --muted:#93a5b0; --line:#2a3a44;
+         --accent:#4fc4d1; --accent-ink:#04252a; --danger:#ff8f86; --chip:#21323c; --banner:#0a1b23;
+         --h-bar:#ff7b72; --h-tint:#3b1e1d; --h-on:#2a0b0a;
+         --m-bar:#ffad4d; --m-tint:#3b2a14; --m-on:#2a1800;
+         --l-bar:#62d47e; --l-tint:#173020; --l-on:#08210f; }
 }
+.p-highest{--bar:var(--h-bar);--tint:var(--h-tint);--on:var(--h-on)}
+.p-high{--bar:var(--m-bar);--tint:var(--m-tint);--on:var(--m-on)}
+.p-low{--bar:var(--l-bar);--tint:var(--l-tint);--on:var(--l-on)}
+
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.4 Roboto,system-ui,sans-serif}
 button,input,textarea{font:inherit;color:inherit}
 :focus-visible{outline:3px solid var(--accent);outline-offset:2px}
 [hidden]{display:none!important}
 
-/* top bar */
-header.top{position:sticky;top:0;z-index:5;background:var(--surface);border-bottom:1px solid var(--line);
-  padding:max(12px,env(safe-area-inset-top)) 16px 12px}
-.top-row{display:flex;align-items:baseline;justify-content:space-between;gap:12px}
-h1{margin:0;font-size:1.35rem;font-weight:700;letter-spacing:-.01em}
-.count{color:var(--muted);font-size:.9rem}
-.linkbtn{background:none;border:0;color:var(--accent);font-weight:600;padding:8px 0 8px 12px;cursor:pointer}
-.search{margin-top:10px;width:100%;padding:11px 14px;border:1px solid var(--line);border-radius:10px;background:var(--bg)}
-.menu{position:absolute;right:12px;top:calc(max(12px,env(safe-area-inset-top)) + 36px);background:var(--surface);
-  border:1px solid var(--line);border-radius:12px;box-shadow:0 8px 28px rgba(0,0,0,.18);min-width:210px;overflow:hidden}
+/* banner */
+header.top{position:sticky;top:0;z-index:5;background:var(--banner);color:#fff;
+  padding:max(12px,env(safe-area-inset-top)) 16px 12px;border-bottom:3px solid var(--accent)}
+.top-row{display:flex;align-items:center;justify-content:space-between;gap:12px}
+h1{margin:0;font-size:1.4rem;font-weight:800;letter-spacing:.01em}
+.count{color:rgba(255,255,255,.7);font-size:.88rem}
+.linkbtn{background:none;border:0;color:#8fe3ee;font-weight:700;padding:8px 0 8px 12px;cursor:pointer}
+.search{margin-top:10px;width:100%;padding:11px 14px;border:1px solid rgba(255,255,255,.28);border-radius:10px;
+  background:rgba(255,255,255,.12);color:#fff}
+.search::placeholder{color:rgba(255,255,255,.68)}
+.menu{position:absolute;right:12px;top:calc(max(12px,env(safe-area-inset-top)) + 40px);background:var(--surface);color:var(--ink);
+  border:1px solid var(--line);border-radius:12px;box-shadow:0 8px 28px rgba(0,0,0,.28);min-width:210px;overflow:hidden}
 .menu button{display:block;width:100%;text-align:left;background:none;border:0;padding:14px 16px;cursor:pointer}
 .menu button+button{border-top:1px solid var(--line)}
 
+/* notes box */
+.notes{margin:12px;background:var(--surface);border:1px solid var(--line);border-radius:12px;font-size:.84rem}
+.notes summary{padding:10px 14px;font-weight:700;cursor:pointer}
+.notes ul{margin:0;padding:0 14px 12px 32px}
+.notes li{margin:2px 0}
+.notes b{font-weight:700}
+
 /* list */
 main{padding:0 0 110px}
-.month{display:flex;justify-content:space-between;padding:18px 16px 6px;color:var(--muted);font-size:.85rem;font-weight:600}
-.case{display:grid;grid-template-columns:56px 1fr;gap:12px;width:100%;text-align:left;background:var(--surface);
-  border:0;border-top:1px solid var(--line);padding:12px 16px;cursor:pointer}
-.case:last-of-type{border-bottom:1px solid var(--line)}
-.date{display:flex;flex-direction:column;align-items:center;justify-content:center;background:var(--chip);border-radius:10px;padding:6px 0}
+.month{display:flex;justify-content:space-between;padding:14px 16px 8px;color:var(--muted);font-size:.85rem;font-weight:700}
+.case{display:grid;grid-template-columns:58px 1fr;gap:12px;width:calc(100% - 24px);margin:0 12px 8px;text-align:left;
+  background:var(--tint);border:1px solid var(--line);border-left:7px solid var(--bar);border-radius:12px;padding:11px 12px;cursor:pointer}
+.date{display:flex;flex-direction:column;align-items:center;justify-content:center;background:rgba(127,127,127,.18);border-radius:10px;padding:6px 2px;text-align:center}
 .date b{font-size:1.25rem;line-height:1}
 .date span{font-size:.72rem;color:var(--muted);margin-top:2px}
-.c-name{font-weight:650}
+.date .np{font-size:.7rem;font-weight:700;line-height:1.15;color:var(--ink);margin:0}
+.c-name{font-weight:700}
 .c-age{color:var(--muted);font-weight:400}
 .c-proc{margin-top:1px}
 .c-dx{color:var(--muted);font-size:.92rem}
-.c-meta{margin-top:5px;display:flex;gap:6px;flex-wrap:wrap}
-.tag{font-size:.75rem;padding:2px 8px;border-radius:999px;background:var(--chip);color:var(--muted)}
+.c-meta{margin-top:6px;display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.tag{font-size:.75rem;padding:2px 8px;border-radius:999px;background:rgba(127,127,127,.2);color:var(--ink);display:inline-flex;align-items:center;gap:4px}
+.tag.pr{background:var(--bar);color:var(--on);font-weight:700}
 .empty{padding:56px 28px;text-align:center;color:var(--muted)}
 .empty b{display:block;color:var(--ink);font-size:1.1rem;margin-bottom:6px}
 
 .fab{position:fixed;right:16px;bottom:max(16px,env(safe-area-inset-bottom));z-index:6;background:var(--accent);color:var(--accent-ink);
   border:0;border-radius:16px;padding:15px 22px;font-weight:700;box-shadow:0 6px 20px rgba(0,0,0,.28);cursor:pointer}
 
-/* sheets */
+/* sheets: form sits above detail so Edit opens immediately */
 .sheet{position:fixed;inset:0;z-index:20;background:var(--bg);overflow-y:auto;overscroll-behavior:contain}
+#formSheet{z-index:30}
 .sheet-bar{position:sticky;top:0;z-index:2;background:var(--surface);border-bottom:1px solid var(--line);
   display:flex;align-items:center;justify-content:space-between;padding:max(10px,env(safe-area-inset-top)) 12px 10px}
 .sheet-bar h2{margin:0;font-size:1.1rem}
@@ -67,8 +89,24 @@ main{padding:0 0 110px}
 .btn.danger{background:transparent;color:var(--danger);border:1px solid var(--danger)}
 .form{padding:16px 16px 40px;display:grid;gap:16px;max-width:640px;margin:0 auto}
 label.f{display:grid;gap:6px;font-weight:600;font-size:.92rem}
-label.f input{padding:12px 14px;border:1px solid var(--line);border-radius:10px;background:var(--surface);font-weight:400;font-size:1rem}
-.row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+label.f input,label.f textarea{padding:12px 14px;border:1px solid var(--line);border-radius:10px;background:var(--surface);font-weight:400;font-size:1rem;width:100%}
+label.f textarea{resize:vertical;min-height:84px}
+.row{display:grid;grid-template-columns:1fr 1.4fr;gap:12px}
+
+fieldset.prio{border:0;padding:0;margin:0}
+fieldset.prio legend{font-weight:600;font-size:.92rem;padding:0;margin-bottom:6px}
+.prio-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.pr-opt{position:relative;display:block}
+.pr-opt input{position:absolute;opacity:0;inset:0;width:100%;height:100%;margin:0;cursor:pointer}
+.pr-opt span{display:flex;align-items:center;justify-content:center;text-align:center;min-height:52px;padding:6px;border-radius:10px;
+  border:2px solid var(--bar);background:var(--tint);font-weight:700;font-size:.85rem;line-height:1.15}
+.pr-opt input:checked + span{background:var(--bar);color:var(--on)}
+.pr-opt input:focus-visible + span{outline:3px solid var(--accent);outline-offset:2px}
+
+.plan{display:grid;gap:12px;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+.chk{display:flex;align-items:center;gap:12px;font-weight:700;cursor:pointer;min-height:36px}
+.chk input{width:24px;height:24px;accent-color:var(--accent);margin:0}
+
 .imgs h3{margin:0 0 8px;font-size:.92rem}
 .thumbs{display:flex;gap:10px;flex-wrap:wrap}
 .th{position:relative;width:92px;height:92px;border-radius:10px;overflow:hidden;background:var(--film);border:1px solid var(--line);padding:0}
@@ -79,19 +117,23 @@ label.f input{padding:12px 14px;border:1px solid var(--line);border-radius:10px;
 
 /* detail */
 .detail{padding:16px 16px 40px;max-width:640px;margin:0 auto;display:grid;gap:18px}
+.d-top{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
 .d-name{font-size:1.4rem;font-weight:700;margin:0}
+.d-pr{padding:5px 12px;border-radius:999px;background:var(--bar);color:var(--on);font-weight:700;font-size:.85rem}
 dl{margin:0;display:grid;gap:12px}
 dt{font-size:.8rem;color:var(--muted)}
-dd{margin:2px 0 0;font-size:1.02rem}
+dd{margin:2px 0 0;font-size:1.02rem;white-space:pre-wrap}
+dd a{color:var(--accent);font-weight:600}
 .actions{display:flex;gap:10px}
 .actions .btn{flex:1}
+.detail .notes{margin:0}
 
 /* viewer */
 .viewer{position:fixed;inset:0;z-index:40;background:var(--film);overflow:auto;display:flex;align-items:flex-start}
 .viewer img{width:100%;max-width:none;margin:auto 0;display:block}
 .viewer.zoom img{width:260%}
 .viewer .close{position:fixed;top:max(12px,env(safe-area-inset-top));right:12px;z-index:41;background:rgba(255,255,255,.18);color:#fff;border:0;border-radius:999px;padding:10px 16px;font-weight:650;cursor:pointer}
-.toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:#12212b;color:#fff;padding:10px 16px;border-radius:10px;z-index:60;font-size:.92rem}
+.toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:#12212b;color:#fff;padding:10px 16px;border-radius:10px;z-index:60;font-size:.92rem;max-width:90%;text-align:center}
 @media (prefers-reduced-motion:no-preference){ .toast{animation:t .2s ease-out} @keyframes t{from{opacity:0;transform:translate(-50%,8px)}} }
 </style>
 </head>
@@ -99,10 +141,10 @@ dd{margin:2px 0 0;font-size:1.02rem}
 
 <header class="top">
   <div class="top-row">
-    <h1>Operative log</h1>
+    <h1>Operative record</h1>
     <div><span class="count" id="count"></span><button class="linkbtn" id="moreBtn" aria-haspopup="true" aria-expanded="false">More</button></div>
   </div>
-  <input class="search" id="search" type="search" placeholder="Search name, diagnosis, procedure" aria-label="Search cases">
+  <input class="search" id="search" type="search" placeholder="Search name, diagnosis, procedure, phone" aria-label="Search cases">
   <div class="menu" id="menu" hidden>
     <button id="mBackup">Back up all data</button>
     <button id="mRestore">Restore from backup</button>
@@ -110,6 +152,7 @@ dd{margin:2px 0 0;font-size:1.02rem}
   </div>
 </header>
 
+<div id="notesSlot"></div>
 <main id="list"></main>
 <button class="fab" id="newBtn">Add case</button>
 <input type="file" id="restoreFile" accept="application/json,.json" hidden>
@@ -125,11 +168,26 @@ dd{margin:2px 0 0;font-size:1.02rem}
     <label class="f">Patient name<input id="fName" autocomplete="off" required></label>
     <div class="row">
       <label class="f">Age<input id="fAge" type="number" inputmode="numeric" min="0" max="120"></label>
-      <label class="f">Date of operation<input id="fDate" type="date" required></label>
+      <label class="f">Contact number<input id="fPhone" type="tel" inputmode="tel" autocomplete="off"></label>
     </div>
+    <label class="f">Past history<textarea id="fHx" rows="3"></textarea></label>
     <label class="f">Diagnosis<input id="fDx" list="dxList" autocomplete="off"></label>
     <label class="f">Procedure<input id="fProc" list="procList" autocomplete="off"></label>
     <datalist id="dxList"></datalist><datalist id="procList"></datalist>
+
+    <fieldset class="prio">
+      <legend>Priority</legend>
+      <div class="prio-grid">
+        <label class="pr-opt p-highest"><input type="radio" name="prio" value="highest"><span>Highest priority</span></label>
+        <label class="pr-opt p-high"><input type="radio" name="prio" value="high"><span>High priority</span></label>
+        <label class="pr-opt p-low"><input type="radio" name="prio" value="low"><span>Low priority</span></label>
+      </div>
+    </fieldset>
+
+    <div class="plan">
+      <label class="chk"><input type="checkbox" id="fPlanned"><span>Planned</span></label>
+      <label class="f" id="dateWrap" hidden>Date of operation<input id="fDate" type="date"></label>
+    </div>
 
     <div class="imgs"><h3>Pre-op imaging</h3><div class="thumbs" id="preThumbs"></div></div>
     <div class="imgs"><h3>Post-op imaging</h3><div class="thumbs" id="postThumbs"></div></div>
@@ -157,11 +215,12 @@ dd{margin:2px 0 0;font-size:1.02rem}
 'use strict';
 /* ---------- storage (IndexedDB, on this device only) ---------- */
 const STORE = 'cases';
-let db, cases = [], current = null, form = {id:null, pre:[], post:[]}, urls = [];
+let db, cases = [], form = {id:null, pre:[], post:[]};
+const formUrls = [], detailUrls = [];
 
 function openDB(){
   return new Promise((res, rej) => {
-    const r = indexedDB.open('operative-log', 1);
+    const r = indexedDB.open('operative-log', 1);   // same database name as before, so earlier cases are kept
     r.onupgradeneeded = () => r.result.createObjectStore(STORE, {keyPath:'id', autoIncrement:true});
     r.onsuccess = () => res(r.result);
     r.onerror = () => rej(r.error);
@@ -181,9 +240,26 @@ const today = () => { const d = new Date(); return `${d.getFullYear()}-${String(
 const parts = iso => { const [y,m,d] = iso.split('-').map(Number); return new Date(y, m-1, d); };
 const MON = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
 const longDate = iso => { const d = parts(iso); return `${d.getDate()} ${MON[d.getMonth()]} ${d.getFullYear()}`; };
-function toast(msg){ const t = document.createElement('div'); t.className = 'toast'; t.textContent = msg; document.body.appendChild(t); setTimeout(() => t.remove(), 2400); }
-function blobUrl(b){ const u = URL.createObjectURL(b); urls.push(u); return u; }
-function freeUrls(){ urls.forEach(URL.revokeObjectURL); urls = []; }
+function toast(msg){ document.querySelectorAll('.toast').forEach(x => x.remove()); const t = document.createElement('div'); t.className = 'toast'; t.textContent = msg; document.body.appendChild(t); setTimeout(() => t.remove(), 2600); }
+function mkUrl(b, pool){ const u = URL.createObjectURL(b); pool.push(u); return u; }
+function freePool(pool){ pool.forEach(u => URL.revokeObjectURL(u)); pool.length = 0; }
+
+const PR_LABEL = {highest:'Highest priority', high:'High priority', low:'Low priority'};
+const PR_RANK = {highest:0, high:1, low:2};
+const prioOf = c => PR_LABEL[c.priority] ? c.priority : 'low';     // cases saved before priority existed show as low
+const isPlanned = c => c.planned !== false && !!c.date;            // cases saved before "planned" existed count as planned if they have a date
+const PHONE_SVG = '<svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6.6 10.8a15.1 15.1 0 006.6 6.6l2.2-2.2a1 1 0 011-.25 11.4 11.4 0 003.6.6 1 1 0 011 1V20a1 1 0 01-1 1A17 17 0 013 4a1 1 0 011-1h3.5a1 1 0 011 1c0 1.25.2 2.45.6 3.6a1 1 0 01-.25 1z"/></svg>';
+
+const NOTES_HTML = `<details class="notes" open>
+  <summary>Notes</summary>
+  <ul>
+    <li><b>Any patient:</b></li>
+    <li>Blood donation</li>
+    <li>Admission at 7th floor, prepare payment (visa)</li>
+    <li><b>If Cervical</b> → Philadelphia neck collar (necessary for op)</li>
+    <li><b>If Lumbar</b> → sterile surgical stapler</li>
+  </ul>
+</details>`;
 
 async function shrink(file){
   try{
@@ -197,39 +273,44 @@ async function shrink(file){
 }
 
 /* ---------- list ---------- */
+function cardHTML(c){
+  const p = prioOf(c), planned = isPlanned(c), d = planned ? parts(c.date) : null;
+  return `<button class="case p-${p}" data-id="${c.id}">
+    <div class="date">${planned ? `<b>${d.getDate()}</b><span>${MON[d.getMonth()]}</span>` : `<span class="np">Not<br>planned</span>`}</div>
+    <div>
+      <div class="c-name">${esc(c.name)}${c.age !== '' && c.age != null ? ` <span class="c-age">${esc(c.age)} y</span>` : ''}</div>
+      ${c.procedure ? `<div class="c-proc">${esc(c.procedure)}</div>` : ''}
+      ${c.diagnosis ? `<div class="c-dx">${esc(c.diagnosis)}</div>` : ''}
+      <div class="c-meta">
+        <span class="tag pr">${PR_LABEL[p]}</span>
+        ${c.contact ? `<span class="tag">${PHONE_SVG}${esc(c.contact)}</span>` : ''}
+        ${c.pre?.length ? `<span class="tag">Pre ${c.pre.length}</span>` : ''}
+        ${c.post?.length ? `<span class="tag">Post ${c.post.length}</span>` : ''}
+      </div>
+    </div></button>`;
+}
 function renderList(){
   const q = $('search').value.trim().toLowerCase();
-  const rows = cases
-    .filter(c => !q || [c.name, c.diagnosis, c.procedure].join(' ').toLowerCase().includes(q))
-    .sort((a,b) => b.date.localeCompare(a.date) || b.id - a.id);
+  const rows = cases.filter(c => !q || [c.name, c.diagnosis, c.procedure, c.contact].join(' ').toLowerCase().includes(q));
   $('count').textContent = `${cases.length} case${cases.length === 1 ? '' : 's'}`;
   if(!rows.length){
     $('list').innerHTML = cases.length
-      ? `<div class="empty"><b>No matches</b>Try a different name, diagnosis or procedure.</div>`
-      : `<div class="empty"><b>No cases yet</b>Tap Add case to log your first operation.</div>`;
+      ? `<div class="empty"><b>No matches</b>Try a different name, diagnosis, procedure or number.</div>`
+      : `<div class="empty"><b>No cases yet</b>Tap Add case to log your first patient.</div>`;
     return;
   }
-  let html = '', month = '', n = 0;
-  const flush = () => {};
+  let html = '';
+  const notPlanned = rows.filter(c => !isPlanned(c))
+    .sort((a,b) => PR_RANK[prioOf(a)] - PR_RANK[prioOf(b)] || b.id - a.id);
+  if(notPlanned.length){
+    html += `<div class="month"><span>Not planned</span><span>${notPlanned.length}</span></div>` + notPlanned.map(cardHTML).join('');
+  }
   const groups = new Map();
-  rows.forEach(c => { const k = c.date.slice(0,7); (groups.get(k) || groups.set(k, []).get(k)).push(c); });
+  rows.filter(isPlanned).sort((a,b) => b.date.localeCompare(a.date) || b.id - a.id)
+    .forEach(c => { const k = c.date.slice(0,7); (groups.get(k) || groups.set(k, []).get(k)).push(c); });
   for(const [k, items] of groups){
     const [y, m] = k.split('-').map(Number);
-    html += `<div class="month"><span>${MON[m-1]} ${y}</span><span>${items.length}</span></div>`;
-    for(const c of items){
-      const d = parts(c.date);
-      html += `<button class="case" data-id="${c.id}">
-        <div class="date"><b>${d.getDate()}</b><span>${MON[d.getMonth()]}</span></div>
-        <div>
-          <div class="c-name">${esc(c.name)}${c.age !== '' && c.age != null ? ` <span class="c-age">${esc(c.age)} y</span>` : ''}</div>
-          ${c.procedure ? `<div class="c-proc">${esc(c.procedure)}</div>` : ''}
-          ${c.diagnosis ? `<div class="c-dx">${esc(c.diagnosis)}</div>` : ''}
-          <div class="c-meta">
-            ${c.pre?.length ? `<span class="tag">Pre ${c.pre.length}</span>` : ''}
-            ${c.post?.length ? `<span class="tag">Post ${c.post.length}</span>` : ''}
-          </div>
-        </div></button>`;
-    }
+    html += `<div class="month"><span>${MON[m-1]} ${y}</span><span>${items.length}</span></div>` + items.map(cardHTML).join('');
   }
   $('list').innerHTML = html;
 }
@@ -246,8 +327,8 @@ function thumbs(kind){
   form[kind].forEach((b, i) => {
     const w = document.createElement('div'); w.className = 'th';
     w.innerHTML = `<img alt="${kind === 'pre' ? 'Pre-op' : 'Post-op'} image ${i+1}"><button class="x" aria-label="Remove image">×</button>`;
-    w.querySelector('img').src = blobUrl(b);
-    w.querySelector('img').onclick = () => openViewer(w.querySelector('img').src);
+    const img = w.querySelector('img'); img.src = mkUrl(b, formUrls);
+    img.onclick = () => openViewer(img.src);
     w.querySelector('.x').onclick = () => { form[kind].splice(i, 1); thumbs(kind); };
     box.appendChild(w);
   });
@@ -255,67 +336,89 @@ function thumbs(kind){
   a.onclick = () => $(kind + 'File').click();
   box.appendChild(a);
 }
+function syncPlanned(){
+  const on = $('fPlanned').checked;
+  $('dateWrap').hidden = !on;
+  if(on && !$('fDate').value) $('fDate').value = today();
+}
 function openForm(c){
-  freeUrls();
+  freePool(formUrls);
   form = {id: c?.id ?? null, pre: [...(c?.pre || [])], post: [...(c?.post || [])]};
   $('formTitle').textContent = c ? 'Edit case' : 'New case';
   $('fName').value = c?.name || ''; $('fAge').value = c?.age ?? '';
-  $('fDate').value = c?.date || today();
+  $('fPhone').value = c?.contact || ''; $('fHx').value = c?.history || '';
   $('fDx').value = c?.diagnosis || ''; $('fProc').value = c?.procedure || '';
+  const p = c ? prioOf(c) : '';
+  document.querySelectorAll('input[name=prio]').forEach(r => r.checked = r.value === p);
+  $('fPlanned').checked = c ? isPlanned(c) : false;
+  $('fDate').value = c?.date || '';
+  syncPlanned();
   thumbs('pre'); thumbs('post');
   $('formSheet').hidden = false; $('formSheet').scrollTop = 0;
 }
-function closeForm(){ $('formSheet').hidden = true; freeUrls(); }
+function closeForm(){ $('formSheet').hidden = true; freePool(formUrls); }
 async function addFiles(kind, files){
   for(const f of files) form[kind].push(await shrink(f));
   thumbs(kind);
 }
 ['pre','post'].forEach(k => $(k + 'File').addEventListener('change', async e => { await addFiles(k, [...e.target.files]); e.target.value = ''; }));
+$('fPlanned').addEventListener('change', syncPlanned);
 
 async function saveCase(){
-  const name = $('fName').value.trim(), date = $('fDate').value;
+  const name = $('fName').value.trim();
+  const prio = document.querySelector('input[name=prio]:checked')?.value;
+  const planned = $('fPlanned').checked;
+  const date = planned ? $('fDate').value : '';
   if(!name){ toast('Enter the patient name'); $('fName').focus(); return; }
-  if(!date){ toast('Enter the date of operation'); $('fDate').focus(); return; }
+  if(!prio){ toast('Choose a priority'); return; }
+  if(planned && !date){ toast('Enter the date of operation'); $('fDate').focus(); return; }
   const prev = form.id ? await dbGet(form.id) : null;
   const rec = {
-    name, age: $('fAge').value.trim(), date,
+    name, age: $('fAge').value.trim(), contact: $('fPhone').value.trim(), history: $('fHx').value.trim(),
     diagnosis: $('fDx').value.trim(), procedure: $('fProc').value.trim(),
+    priority: prio, planned, date,
     pre: form.pre, post: form.post,
     created: prev?.created || Date.now(), updated: Date.now()
   };
   if(form.id) rec.id = form.id;
   const id = await dbPut(rec);
+  const detailOpen = !$('detailSheet').hidden;
   closeForm(); await refresh(); toast('Case saved');
-  if(!$('detailSheet').hidden) showDetail(form.id || id);
+  if(detailOpen) showDetail(rec.id || id);
 }
 
 /* ---------- detail ---------- */
 async function showDetail(id){
   const c = await dbGet(id); if(!c) return;
-  current = c; freeUrls();
+  freePool(detailUrls);
+  const p = prioOf(c);
   const grid = (arr, label) => arr?.length
     ? `<div class="imgs"><h3>${label}</h3><div class="thumbs">${arr.map((_, i) => `<button class="th" data-k="${label}" data-i="${i}" aria-label="${label} image ${i+1}"><img alt=""></button>`).join('')}</div></div>`
     : `<div class="imgs"><h3>${label}</h3><div class="c-dx">No images added</div></div>`;
+  const tel = (c.contact || '').replace(/[^\d+]/g, '');
   $('detailBody').innerHTML = `
-    <h3 class="d-name">${esc(c.name)}</h3>
+    <div class="d-top p-${p}"><h3 class="d-name">${esc(c.name)}</h3><span class="d-pr">${PR_LABEL[p]}</span></div>
     <dl>
       <div><dt>Age</dt><dd>${c.age !== '' && c.age != null ? esc(c.age) + ' years' : '—'}</dd></div>
-      <div><dt>Date of operation</dt><dd>${longDate(c.date)}</dd></div>
+      <div><dt>Contact number</dt><dd>${c.contact ? `<a href="tel:${esc(tel)}">${esc(c.contact)}</a>` : '—'}</dd></div>
+      <div><dt>Date of operation</dt><dd>${isPlanned(c) ? longDate(c.date) : 'Not planned'}</dd></div>
+      <div><dt>Past history</dt><dd>${esc(c.history) || '—'}</dd></div>
       <div><dt>Diagnosis</dt><dd>${esc(c.diagnosis) || '—'}</dd></div>
       <div><dt>Procedure</dt><dd>${esc(c.procedure) || '—'}</dd></div>
     </dl>
     ${grid(c.pre, 'Pre-op imaging')}
     ${grid(c.post, 'Post-op imaging')}
+    ${NOTES_HTML}
     <div class="actions"><button class="btn primary" id="editBtn">Edit case</button><button class="btn danger" id="delBtn">Delete case</button></div>`;
   $('detailBody').querySelectorAll('.th').forEach(t => {
     const arr = t.dataset.k.startsWith('Pre') ? c.pre : c.post;
-    const img = t.querySelector('img'); img.src = blobUrl(arr[+t.dataset.i]);
+    const img = t.querySelector('img'); img.src = mkUrl(arr[+t.dataset.i], detailUrls);
     t.onclick = () => openViewer(img.src);
   });
   $('editBtn').onclick = () => openForm(c);
   $('delBtn').onclick = async () => {
     if(!confirm(`Delete ${c.name}? This cannot be undone.`)) return;
-    await dbDel(c.id); $('detailSheet').hidden = true; freeUrls(); await refresh(); toast('Case deleted');
+    await dbDel(c.id); $('detailSheet').hidden = true; freePool(detailUrls); await refresh(); toast('Case deleted');
   };
   $('detailSheet').hidden = false; $('detailSheet').scrollTop = 0;
 }
@@ -335,7 +438,7 @@ function download(blob, name){
 async function backup(){
   const out = [];
   for(const c of cases){ const {id, ...rest} = c; out.push({...rest, pre: await Promise.all((c.pre||[]).map(b2d)), post: await Promise.all((c.post||[]).map(b2d))}); }
-  download(new Blob([JSON.stringify({app:'operative-log', version:1, cases:out})], {type:'application/json'}), `operative-log-backup-${today()}.json`);
+  download(new Blob([JSON.stringify({app:'operative-log', version:2, cases:out})], {type:'application/json'}), `operative-record-backup-${today()}.json`);
   toast('Backup saved to Downloads');
 }
 async function restore(file){
@@ -346,23 +449,24 @@ async function restore(file){
       await dbPut({...c, pre: await Promise.all((c.pre||[]).map(d2b)), post: await Promise.all((c.post||[]).map(d2b))});
     }
     await refresh(); toast(`Restored ${data.cases.length} cases`);
-  }catch{ toast('That file is not an Operative Log backup'); }
+  }catch{ toast('That file is not an Operative record backup'); }
 }
 function csv(){
   const q = v => `"${String(v ?? '').replace(/"/g, '""')}"`;
-  const rows = [['Date','Name','Age','Diagnosis','Procedure','Pre-op images','Post-op images'].map(q).join(',')];
-  [...cases].sort((a,b) => a.date.localeCompare(b.date)).forEach(c =>
-    rows.push([c.date, c.name, c.age, c.diagnosis, c.procedure, c.pre?.length||0, c.post?.length||0].map(q).join(',')));
+  const rows = [['Date of operation','Name','Age','Contact number','Priority','Past history','Diagnosis','Procedure','Pre-op images','Post-op images'].map(q).join(',')];
+  [...cases].sort((a,b) => (isPlanned(a) ? a.date : '9999').localeCompare(isPlanned(b) ? b.date : '9999')).forEach(c =>
+    rows.push([isPlanned(c) ? c.date : 'Not planned', c.name, c.age, c.contact, PR_LABEL[prioOf(c)], c.history, c.diagnosis, c.procedure, c.pre?.length||0, c.post?.length||0].map(q).join(',')));
   download(new Blob(['\ufeff' + rows.join('\n')], {type:'text/csv'}), `operative-list-${today()}.csv`);
 }
 
 /* ---------- wiring ---------- */
+$('notesSlot').innerHTML = NOTES_HTML;
 $('search').addEventListener('input', renderList);
 $('list').addEventListener('click', e => { const b = e.target.closest('.case'); if(b) showDetail(+b.dataset.id); });
 $('newBtn').onclick = () => openForm(null);
 $('cancelBtn').onclick = closeForm;
 $('saveBtn').onclick = saveCase;
-$('backBtn').onclick = () => { $('detailSheet').hidden = true; freeUrls(); };
+$('backBtn').onclick = () => { $('detailSheet').hidden = true; freePool(detailUrls); };
 const menu = $('menu');
 $('moreBtn').onclick = e => { e.stopPropagation(); menu.hidden = !menu.hidden; $('moreBtn').setAttribute('aria-expanded', String(!menu.hidden)); };
 document.addEventListener('click', () => { menu.hidden = true; $('moreBtn').setAttribute('aria-expanded', 'false'); });
@@ -374,7 +478,14 @@ $('restoreFile').onchange = e => { if(e.target.files[0]) restore(e.target.files[
   db = await openDB();
   navigator.storage?.persist?.();
   await refresh();
-  if('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(()=>{});
+  if('serviceWorker' in navigator){
+    const hadController = !!navigator.serviceWorker.controller;
+    navigator.serviceWorker.register('sw.js').catch(() => {});
+    // when a new version takes over, reload once so the new screen appears
+    navigator.serviceWorker.addEventListener('controllerchange', () => {
+      if(hadController && $('formSheet').hidden) location.reload();
+    });
+  }
 })();
 </script>
 </body>

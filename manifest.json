@@ -1,6 +1,6 @@
 {
-  "name": "Operative Log",
-  "short_name": "OpLog",
+  "name": "Operative record",
+  "short_name": "Op Record",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
