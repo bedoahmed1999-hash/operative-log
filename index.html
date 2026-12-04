@@ -72,6 +72,9 @@ main{padding:0 0 110px}
 .c-meta{margin-top:6px;display:flex;gap:6px;flex-wrap:wrap;align-items:center}
 .tag{font-size:.75rem;padding:2px 8px;border-radius:999px;background:rgba(127,127,127,.2);color:var(--ink);display:inline-flex;align-items:center;gap:4px}
 .tag.pr{background:var(--bar);color:var(--on);font-weight:700}
+.tag.st{background:transparent;border:1px solid var(--muted);font-weight:600}
+.case > div:last-child{min-width:0}
+.c-comp{font-size:.88rem;margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .empty{padding:56px 28px;text-align:center;color:var(--muted)}
 .empty b{display:block;color:var(--ink);font-size:1.1rem;margin-bottom:6px}
 
@@ -127,6 +130,14 @@ dd a{color:var(--accent);font-weight:600}
 .actions{display:flex;gap:10px}
 .actions .btn{flex:1}
 .detail .notes{margin:0}
+
+/* sections */
+.sec{display:flex;justify-content:space-between;align-items:center;width:calc(100% - 24px);margin:16px 12px 8px;padding:11px 14px;
+  background:var(--surface);color:var(--ink);border:1px solid var(--line);border-radius:10px;font-weight:800;font-size:.98rem;cursor:pointer;text-align:left}
+.sec .n{color:var(--muted);font-weight:700;font-size:.85rem}
+.opblock{display:grid;gap:16px}
+.chk input:disabled + span{opacity:.65}
+.d-chips{display:flex;gap:6px;flex-wrap:wrap;margin-top:-8px}
 
 /* viewer */
 .viewer{position:fixed;inset:0;z-index:40;background:var(--film);overflow:auto;display:flex;align-items:flex-start}
@@ -190,7 +201,18 @@ dd a{color:var(--accent);font-weight:600}
     </div>
 
     <div class="imgs"><h3>Pre-op imaging</h3><div class="thumbs" id="preThumbs"></div></div>
-    <div class="imgs"><h3>Post-op imaging</h3><div class="thumbs" id="postThumbs"></div></div>
+
+    <div class="plan"><label class="chk"><input type="checkbox" id="fOperated"><span>Operated</span></label></div>
+    <div class="opblock" id="opBlock" hidden>
+      <div class="imgs"><h3>Post-op imaging</h3><div class="thumbs" id="postThumbs"></div></div>
+      <label class="f">Operative notes<textarea id="fOpNotes" rows="4"></textarea></label>
+      <label class="f">Post-operative follow up<textarea id="fFollow" rows="4"></textarea></label>
+      <div class="plan">
+        <label class="chk"><input type="checkbox" id="fComp"><span>Complications</span></label>
+        <label class="f" id="compWrap" hidden>Complications that happened<textarea id="fCompText" rows="3"></textarea></label>
+      </div>
+      <div class="plan"><label class="chk"><input type="checkbox" id="fDis"><span>Complications resolved / Discharged</span></label></div>
+    </div>
     <input type="file" id="preFile" accept="image/*" multiple hidden>
     <input type="file" id="postFile" accept="image/*" multiple hidden>
   </div>
@@ -248,6 +270,16 @@ const PR_LABEL = {highest:'Highest priority', high:'High priority', low:'Low pri
 const PR_RANK = {highest:0, high:1, low:2};
 const prioOf = c => PR_LABEL[c.priority] ? c.priority : 'low';     // cases saved before priority existed show as low
 const isPlanned = c => c.planned !== false && !!c.date;            // cases saved before "planned" existed count as planned if they have a date
+const isOperated = c => c.operated === true || (c.operated === undefined && (c.post?.length || 0) > 0);  // older cases with post-op images count as operated
+const isComp = c => isOperated(c) && c.complications === true;
+const isDischarged = c => isOperated(c) && c.discharged === true;
+const SECTIONS = [['unplanned','Unplanned'], ['planned','Planned'], ['complicated','Complicated'], ['discharged','Discharged']];
+const collapsed = new Set();
+const sectionOf = c => isDischarged(c) ? 'discharged' : isComp(c) ? 'complicated' : isPlanned(c) ? 'planned' : 'unplanned';
+// earliest first: by date of operation when planned, otherwise by date the case was added
+const added = c => c.created || c.id || 0;
+const sortKey = c => isPlanned(c) ? parts(c.date).getTime() : added(c);
+const byKey = (a, b) => sortKey(a) - sortKey(b) || added(a) - added(b) || a.id - b.id;
 const PHONE_SVG = '<svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6.6 10.8a15.1 15.1 0 006.6 6.6l2.2-2.2a1 1 0 011-.25 11.4 11.4 0 003.6.6 1 1 0 011 1V20a1 1 0 01-1 1A17 17 0 013 4a1 1 0 011-1h3.5a1 1 0 011 1c0 1.25.2 2.45.6 3.6a1 1 0 01-.25 1z"/></svg>';
 
 const NOTES_HTML = `<details class="notes" open>
@@ -274,24 +306,28 @@ async function shrink(file){
 
 /* ---------- list ---------- */
 function cardHTML(c){
-  const p = prioOf(c), planned = isPlanned(c), d = planned ? parts(c.date) : null;
+  const p = prioOf(c), planned = isPlanned(c), d = planned ? parts(c.date) : null, op = isOperated(c);
   return `<button class="case p-${p}" data-id="${c.id}">
-    <div class="date">${planned ? `<b>${d.getDate()}</b><span>${MON[d.getMonth()]}</span>` : `<span class="np">Not<br>planned</span>`}</div>
+    <div class="date">${planned ? `<b>${d.getDate()}</b><span>${MON[d.getMonth()]} ${d.getFullYear()}</span>` : `<span class="np">Not<br>planned</span>`}</div>
     <div>
       <div class="c-name">${esc(c.name)}${c.age !== '' && c.age != null ? ` <span class="c-age">${esc(c.age)} y</span>` : ''}</div>
       ${c.procedure ? `<div class="c-proc">${esc(c.procedure)}</div>` : ''}
       ${c.diagnosis ? `<div class="c-dx">${esc(c.diagnosis)}</div>` : ''}
+      ${isComp(c) && c.compText ? `<div class="c-comp">Complication: ${esc(c.compText)}</div>` : ''}
       <div class="c-meta">
         <span class="tag pr">${PR_LABEL[p]}</span>
         ${c.contact ? `<span class="tag">${PHONE_SVG}${esc(c.contact)}</span>` : ''}
+        ${op ? `<span class="tag st">Operated</span>` : ''}
+        ${isComp(c) ? `<span class="tag st">Complications</span>` : ''}
+        ${isDischarged(c) ? `<span class="tag st">Discharged</span>` : ''}
         ${c.pre?.length ? `<span class="tag">Pre ${c.pre.length}</span>` : ''}
-        ${c.post?.length ? `<span class="tag">Post ${c.post.length}</span>` : ''}
+        ${op && c.post?.length ? `<span class="tag">Post ${c.post.length}</span>` : ''}
       </div>
     </div></button>`;
 }
 function renderList(){
   const q = $('search').value.trim().toLowerCase();
-  const rows = cases.filter(c => !q || [c.name, c.diagnosis, c.procedure, c.contact].join(' ').toLowerCase().includes(q));
+  const rows = cases.filter(c => !q || [c.name, c.diagnosis, c.procedure, c.contact, c.compText].join(' ').toLowerCase().includes(q));
   $('count').textContent = `${cases.length} case${cases.length === 1 ? '' : 's'}`;
   if(!rows.length){
     $('list').innerHTML = cases.length
@@ -300,17 +336,12 @@ function renderList(){
     return;
   }
   let html = '';
-  const notPlanned = rows.filter(c => !isPlanned(c))
-    .sort((a,b) => PR_RANK[prioOf(a)] - PR_RANK[prioOf(b)] || b.id - a.id);
-  if(notPlanned.length){
-    html += `<div class="month"><span>Not planned</span><span>${notPlanned.length}</span></div>` + notPlanned.map(cardHTML).join('');
-  }
-  const groups = new Map();
-  rows.filter(isPlanned).sort((a,b) => b.date.localeCompare(a.date) || b.id - a.id)
-    .forEach(c => { const k = c.date.slice(0,7); (groups.get(k) || groups.set(k, []).get(k)).push(c); });
-  for(const [k, items] of groups){
-    const [y, m] = k.split('-').map(Number);
-    html += `<div class="month"><span>${MON[m-1]} ${y}</span><span>${items.length}</span></div>` + items.map(cardHTML).join('');
+  for(const [key, label] of SECTIONS){
+    const items = rows.filter(c => sectionOf(c) === key).sort(byKey);
+    if(!items.length) continue;
+    const open = !!q || !collapsed.has(key);
+    html += `<button class="sec" data-sec="${key}" aria-expanded="${open}"><span>${label}</span><span class="n">${items.length} ${open ? '▾' : '▸'}</span></button>`;
+    if(open) html += items.map(cardHTML).join('');
   }
   $('list').innerHTML = html;
 }
@@ -341,6 +372,14 @@ function syncPlanned(){
   $('dateWrap').hidden = !on;
   if(on && !$('fDate').value) $('fDate').value = today();
 }
+function syncOperated(){
+  const on = $('fOperated').checked;
+  $('opBlock').hidden = !on;
+  if(on) $('fPlanned').checked = true;      // an operated case always has a date of operation
+  $('fPlanned').disabled = on;
+  syncPlanned();
+  $('compWrap').hidden = !(on && $('fComp').checked);
+}
 function openForm(c){
   freePool(formUrls);
   form = {id: c?.id ?? null, pre: [...(c?.pre || [])], post: [...(c?.post || [])]};
@@ -352,7 +391,12 @@ function openForm(c){
   document.querySelectorAll('input[name=prio]').forEach(r => r.checked = r.value === p);
   $('fPlanned').checked = c ? isPlanned(c) : false;
   $('fDate').value = c?.date || '';
-  syncPlanned();
+  $('fOperated').checked = c ? isOperated(c) : false;
+  $('fOpNotes').value = c?.opNotes || ''; $('fFollow').value = c?.followUp || '';
+  $('fComp').checked = c ? c.complications === true : false;
+  $('fCompText').value = c?.compText || '';
+  $('fDis').checked = c ? c.discharged === true : false;
+  syncOperated();
   thumbs('pre'); thumbs('post');
   $('formSheet').hidden = false; $('formSheet').scrollTop = 0;
 }
@@ -363,11 +407,14 @@ async function addFiles(kind, files){
 }
 ['pre','post'].forEach(k => $(k + 'File').addEventListener('change', async e => { await addFiles(k, [...e.target.files]); e.target.value = ''; }));
 $('fPlanned').addEventListener('change', syncPlanned);
+$('fOperated').addEventListener('change', syncOperated);
+$('fComp').addEventListener('change', () => { $('compWrap').hidden = !$('fComp').checked; });
 
 async function saveCase(){
   const name = $('fName').value.trim();
   const prio = document.querySelector('input[name=prio]:checked')?.value;
-  const planned = $('fPlanned').checked;
+  const operated = $('fOperated').checked;
+  const planned = $('fPlanned').checked || operated;
   const date = planned ? $('fDate').value : '';
   if(!name){ toast('Enter the patient name'); $('fName').focus(); return; }
   if(!prio){ toast('Choose a priority'); return; }
@@ -377,6 +424,9 @@ async function saveCase(){
     name, age: $('fAge').value.trim(), contact: $('fPhone').value.trim(), history: $('fHx').value.trim(),
     diagnosis: $('fDx').value.trim(), procedure: $('fProc').value.trim(),
     priority: prio, planned, date,
+    operated, opNotes: $('fOpNotes').value.trim(), followUp: $('fFollow').value.trim(),
+    complications: operated && $('fComp').checked, compText: $('fCompText').value.trim(),
+    discharged: operated && $('fDis').checked,
     pre: form.pre, post: form.post,
     created: prev?.created || Date.now(), updated: Date.now()
   };
@@ -391,13 +441,15 @@ async function saveCase(){
 async function showDetail(id){
   const c = await dbGet(id); if(!c) return;
   freePool(detailUrls);
-  const p = prioOf(c);
+  const p = prioOf(c), op = isOperated(c), comp = isComp(c), dis = isDischarged(c);
   const grid = (arr, label) => arr?.length
     ? `<div class="imgs"><h3>${label}</h3><div class="thumbs">${arr.map((_, i) => `<button class="th" data-k="${label}" data-i="${i}" aria-label="${label} image ${i+1}"><img alt=""></button>`).join('')}</div></div>`
     : `<div class="imgs"><h3>${label}</h3><div class="c-dx">No images added</div></div>`;
   const tel = (c.contact || '').replace(/[^\d+]/g, '');
+  const chips = [op && 'Operated', comp && 'Complications', dis && 'Discharged'].filter(Boolean).map(t => `<span class="tag st">${t}</span>`).join('');
   $('detailBody').innerHTML = `
     <div class="d-top p-${p}"><h3 class="d-name">${esc(c.name)}</h3><span class="d-pr">${PR_LABEL[p]}</span></div>
+    ${chips ? `<div class="d-chips">${chips}</div>` : ''}
     <dl>
       <div><dt>Age</dt><dd>${c.age !== '' && c.age != null ? esc(c.age) + ' years' : '—'}</dd></div>
       <div><dt>Contact number</dt><dd>${c.contact ? `<a href="tel:${esc(tel)}">${esc(c.contact)}</a>` : '—'}</dd></div>
@@ -405,9 +457,13 @@ async function showDetail(id){
       <div><dt>Past history</dt><dd>${esc(c.history) || '—'}</dd></div>
       <div><dt>Diagnosis</dt><dd>${esc(c.diagnosis) || '—'}</dd></div>
       <div><dt>Procedure</dt><dd>${esc(c.procedure) || '—'}</dd></div>
+      ${op ? `<div><dt>Operative notes</dt><dd>${esc(c.opNotes) || '—'}</dd></div>
+      <div><dt>Post-operative follow up</dt><dd>${esc(c.followUp) || '—'}</dd></div>` : ''}
+      ${comp ? `<div><dt>Complications</dt><dd>${esc(c.compText) || '—'}</dd></div>` : ''}
+      ${dis ? `<div><dt>Status</dt><dd>${comp ? 'Complications resolved / Discharged' : 'Discharged'}</dd></div>` : ''}
     </dl>
     ${grid(c.pre, 'Pre-op imaging')}
-    ${grid(c.post, 'Post-op imaging')}
+    ${op ? grid(c.post, 'Post-op imaging') : ''}
     ${NOTES_HTML}
     <div class="actions"><button class="btn primary" id="editBtn">Edit case</button><button class="btn danger" id="delBtn">Delete case</button></div>`;
   $('detailBody').querySelectorAll('.th').forEach(t => {
@@ -438,7 +494,7 @@ function download(blob, name){
 async function backup(){
   const out = [];
   for(const c of cases){ const {id, ...rest} = c; out.push({...rest, pre: await Promise.all((c.pre||[]).map(b2d)), post: await Promise.all((c.post||[]).map(b2d))}); }
-  download(new Blob([JSON.stringify({app:'operative-log', version:2, cases:out})], {type:'application/json'}), `operative-record-backup-${today()}.json`);
+  download(new Blob([JSON.stringify({app:'operative-log', version:3, cases:out})], {type:'application/json'}), `operative-record-backup-${today()}.json`);
   toast('Backup saved to Downloads');
 }
 async function restore(file){
@@ -453,16 +509,23 @@ async function restore(file){
 }
 function csv(){
   const q = v => `"${String(v ?? '').replace(/"/g, '""')}"`;
-  const rows = [['Date of operation','Name','Age','Contact number','Priority','Past history','Diagnosis','Procedure','Pre-op images','Post-op images'].map(q).join(',')];
-  [...cases].sort((a,b) => (isPlanned(a) ? a.date : '9999').localeCompare(isPlanned(b) ? b.date : '9999')).forEach(c =>
-    rows.push([isPlanned(c) ? c.date : 'Not planned', c.name, c.age, c.contact, PR_LABEL[prioOf(c)], c.history, c.diagnosis, c.procedure, c.pre?.length||0, c.post?.length||0].map(q).join(',')));
+  const label = Object.fromEntries(SECTIONS), order = SECTIONS.map(x => x[0]);
+  const rows = [['Section','Date of operation','Name','Age','Contact number','Priority','Past history','Diagnosis','Procedure','Operated','Operative notes','Post-operative follow up','Complications','Discharged','Pre-op images','Post-op images'].map(q).join(',')];
+  [...cases].sort((a,b) => order.indexOf(sectionOf(a)) - order.indexOf(sectionOf(b)) || byKey(a,b)).forEach(c =>
+    rows.push([label[sectionOf(c)], isPlanned(c) ? c.date : 'Not planned', c.name, c.age, c.contact, PR_LABEL[prioOf(c)], c.history, c.diagnosis, c.procedure,
+      isOperated(c) ? 'Yes' : 'No', c.opNotes, c.followUp, isComp(c) ? (c.compText || 'Yes') : '', isDischarged(c) ? 'Yes' : 'No',
+      c.pre?.length||0, isOperated(c) ? (c.post?.length||0) : 0].map(q).join(',')));
   download(new Blob(['\ufeff' + rows.join('\n')], {type:'text/csv'}), `operative-list-${today()}.csv`);
 }
 
 /* ---------- wiring ---------- */
 $('notesSlot').innerHTML = NOTES_HTML;
 $('search').addEventListener('input', renderList);
-$('list').addEventListener('click', e => { const b = e.target.closest('.case'); if(b) showDetail(+b.dataset.id); });
+$('list').addEventListener('click', e => {
+  const sec = e.target.closest('.sec');
+  if(sec){ const k = sec.dataset.sec; collapsed.has(k) ? collapsed.delete(k) : collapsed.add(k); renderList(); return; }
+  const b = e.target.closest('.case'); if(b) showDetail(+b.dataset.id);
+});
 $('newBtn').onclick = () => openForm(null);
 $('cancelBtn').onclick = closeForm;
 $('saveBtn').onclick = saveCase;
