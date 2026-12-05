@@ -1,0 +1,44 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // ---- TEAM MEMBERS: put every team member's email here (lowercase) ----
+    function isTeam() {
+      return request.auth != null
+        && request.auth.token.email in [
+          'member1@example.com',
+          'member2@example.com'
+        ];
+    }
+
+    // Private cases: only their owner can read or write them.
+    match /users/{uid}/cases/{cid} {
+      allow read, write: if isTeam() && request.auth.uid == uid;
+    }
+
+    // Shared cases: the whole team can read and edit; only the owner can delete them.
+    match /sharedCases/{cid} {
+      allow read: if isTeam();
+      allow create: if isTeam()
+        && request.resource.data.ownerUid == request.auth.uid;
+      allow update: if isTeam()
+        && request.resource.data.ownerUid == resource.data.ownerUid
+        && (request.resource.data.get('deleted', false) == false
+            || resource.data.ownerUid == request.auth.uid);
+      allow delete: if false;
+    }
+
+    // Images (compressed copies). Private images: owner only. Shared images: whole team.
+    match /images/{iid} {
+      allow get: if isTeam()
+        && (resource.data.ownerUid == request.auth.uid || resource.data.shared == true);
+      allow create: if isTeam()
+        && request.resource.data.ownerUid == request.auth.uid;
+      allow update: if isTeam()
+        && request.resource.data.ownerUid == resource.data.ownerUid
+        && (resource.data.ownerUid == request.auth.uid
+            || get(/databases/$(database)/documents/sharedCases/$(resource.data.cid)).data.ownerUid == request.auth.uid);
+      allow delete: if isTeam() && resource.data.ownerUid == request.auth.uid;
+    }
+  }
+}

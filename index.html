@@ -38,14 +38,30 @@ button,input,textarea{font:inherit;color:inherit}
 header.top{position:sticky;top:0;z-index:5;background:var(--banner);color:#fff;
   padding:max(12px,env(safe-area-inset-top)) 16px 12px;border-bottom:3px solid var(--accent)}
 .top-row{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.top-row > div:first-child{min-width:0}
 h1{margin:0;font-size:1.4rem;font-weight:800;letter-spacing:.01em}
 .count{color:rgba(255,255,255,.7);font-size:.88rem}
 .linkbtn{background:none;border:0;color:#8fe3ee;font-weight:700;padding:8px 0 8px 12px;cursor:pointer}
-.search{margin-top:10px;width:100%;padding:11px 14px;border:1px solid rgba(255,255,255,.28);border-radius:10px;
+.sync{display:block;background:none;border:0;padding:2px 0 0;color:rgba(255,255,255,.78);font-size:.76rem;text-align:left;cursor:pointer}
+.sync::before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:6px;background:var(--dot,#9aa7b0)}
+.sync.ok{--dot:#62d47e}.sync.busy{--dot:#ffad4d}.sync.err{--dot:#ff7b72}.sync.off{--dot:#9aa7b0}
+.tabs{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:8px}
+.tab{padding:7px 6px;font-size:.88rem;border-radius:10px;border:1px solid rgba(255,255,255,.3);background:transparent;color:#fff;font-weight:700;cursor:pointer}
+.tab[aria-selected=true]{background:#fff;color:#0d2530}
+.cats{display:grid;grid-template-columns:repeat(4,1fr);gap:5px;margin-top:9px}
+.ctab{position:relative;padding:6px 2px 5px;border-radius:10px;border:1px solid rgba(255,255,255,.3);background:transparent;color:#fff;font-weight:700;font-size:.74rem;line-height:1.15;cursor:pointer;text-align:center;min-width:0}
+.ctab small{display:block;font-size:.95rem;font-weight:800;margin-top:1px}
+.ctab[aria-selected=true]{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.bd{display:inline-flex;align-items:center;justify-content:center;min-width:19px;height:19px;padding:0 5px;border-radius:999px;background:#1e88e5;color:#fff;font-size:.7rem;font-weight:800;line-height:1;box-shadow:0 0 0 2px var(--banner)}
+.ctab .bd{position:absolute;top:-8px;right:-3px}
+.tab .bd{margin-left:6px;vertical-align:middle}
+.upd{grid-column:1 / -1;display:flex;align-items:center;gap:8px;background:#1e88e5;color:#fff;border-radius:8px;padding:6px 10px;font-size:.8rem;font-weight:700}
+.upd::before{content:"";width:8px;height:8px;border-radius:50%;background:#fff;flex:none}
+.search{margin-top:9px;width:100%;padding:9px 14px;border:1px solid rgba(255,255,255,.28);border-radius:10px;
   background:rgba(255,255,255,.12);color:#fff}
 .search::placeholder{color:rgba(255,255,255,.68)}
 .menu{position:absolute;right:12px;top:calc(max(12px,env(safe-area-inset-top)) + 40px);background:var(--surface);color:var(--ink);
-  border:1px solid var(--line);border-radius:12px;box-shadow:0 8px 28px rgba(0,0,0,.28);min-width:210px;overflow:hidden}
+  border:1px solid var(--line);border-radius:12px;box-shadow:0 8px 28px rgba(0,0,0,.28);min-width:210px;overflow:hidden;z-index:8}
 .menu button{display:block;width:100%;text-align:left;background:none;border:0;padding:14px 16px;cursor:pointer}
 .menu button+button{border-top:1px solid var(--line)}
 
@@ -54,13 +70,12 @@ h1{margin:0;font-size:1.4rem;font-weight:800;letter-spacing:.01em}
 .notes summary{padding:10px 14px;font-weight:700;cursor:pointer}
 .notes ul{margin:0;padding:0 14px 12px 32px}
 .notes li{margin:2px 0}
-.notes b{font-weight:700}
 
 /* list */
 main{padding:0 0 110px}
-.month{display:flex;justify-content:space-between;padding:14px 16px 8px;color:var(--muted);font-size:.85rem;font-weight:700}
 .case{display:grid;grid-template-columns:58px 1fr;gap:12px;width:calc(100% - 24px);margin:0 12px 8px;text-align:left;
   background:var(--tint);border:1px solid var(--line);border-left:7px solid var(--bar);border-radius:12px;padding:11px 12px;cursor:pointer}
+.case > div:last-child{min-width:0}
 .date{display:flex;flex-direction:column;align-items:center;justify-content:center;background:rgba(127,127,127,.18);border-radius:10px;padding:6px 2px;text-align:center}
 .date b{font-size:1.25rem;line-height:1}
 .date span{font-size:.72rem;color:var(--muted);margin-top:2px}
@@ -69,21 +84,25 @@ main{padding:0 0 110px}
 .c-age{color:var(--muted);font-weight:400}
 .c-proc{margin-top:1px}
 .c-dx{color:var(--muted);font-size:.92rem}
+.c-comp{font-size:.88rem;margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .c-meta{margin-top:6px;display:flex;gap:6px;flex-wrap:wrap;align-items:center}
 .tag{font-size:.75rem;padding:2px 8px;border-radius:999px;background:rgba(127,127,127,.2);color:var(--ink);display:inline-flex;align-items:center;gap:4px}
 .tag.pr{background:var(--bar);color:var(--on);font-weight:700}
 .tag.st{background:transparent;border:1px solid var(--muted);font-weight:600}
-.case > div:last-child{min-width:0}
-.c-comp{font-size:.88rem;margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.empty{padding:56px 28px;text-align:center;color:var(--muted)}
+.empty{padding:48px 28px;text-align:center;color:var(--muted)}
 .empty b{display:block;color:var(--ink);font-size:1.1rem;margin-bottom:6px}
+.empty .btn{margin-top:14px}
+.sec{display:flex;justify-content:space-between;align-items:center;width:calc(100% - 24px);margin:16px 12px 8px;padding:9px 14px;
+  background:var(--surface);color:var(--ink);border:1px solid var(--line);border-radius:10px;font-weight:800;font-size:.95rem;text-align:left}
+.sec .n{color:var(--muted);font-weight:700;font-size:.85rem}
 
 .fab{position:fixed;right:16px;bottom:max(16px,env(safe-area-inset-bottom));z-index:6;background:var(--accent);color:var(--accent-ink);
   border:0;border-radius:16px;padding:15px 22px;font-weight:700;box-shadow:0 6px 20px rgba(0,0,0,.28);cursor:pointer}
 
-/* sheets: form sits above detail so Edit opens immediately */
+/* sheets */
 .sheet{position:fixed;inset:0;z-index:20;background:var(--bg);overflow-y:auto;overscroll-behavior:contain}
 #formSheet{z-index:30}
+#acctSheet{z-index:35}
 .sheet-bar{position:sticky;top:0;z-index:2;background:var(--surface);border-bottom:1px solid var(--line);
   display:flex;align-items:center;justify-content:space-between;padding:max(10px,env(safe-area-inset-top)) 12px 10px}
 .sheet-bar h2{margin:0;font-size:1.1rem}
@@ -92,9 +111,12 @@ main{padding:0 0 110px}
 .btn.danger{background:transparent;color:var(--danger);border:1px solid var(--danger)}
 .form{padding:16px 16px 40px;display:grid;gap:16px;max-width:640px;margin:0 auto}
 label.f{display:grid;gap:6px;font-weight:600;font-size:.92rem}
-label.f input,label.f textarea{padding:12px 14px;border:1px solid var(--line);border-radius:10px;background:var(--surface);font-weight:400;font-size:1rem;width:100%}
+label.f input,label.f textarea,label.f select{padding:12px 14px;border:1px solid var(--line);border-radius:10px;background:var(--surface);font-weight:400;font-size:1rem;width:100%}
 label.f textarea{resize:vertical;min-height:84px}
+label.f select:disabled{opacity:.85;color:var(--ink)}
 .row{display:grid;grid-template-columns:1fr 1.4fr;gap:12px}
+.msg{color:var(--muted);font-size:.92rem;min-height:1.2em}
+.msg.bad{color:var(--danger)}
 
 fieldset.prio{border:0;padding:0;margin:0}
 fieldset.prio legend{font-weight:600;font-size:.92rem;padding:0;margin-bottom:6px}
@@ -109,11 +131,15 @@ fieldset.prio legend{font-weight:600;font-size:.92rem;padding:0;margin-bottom:6p
 .plan{display:grid;gap:12px;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:12px 14px}
 .chk{display:flex;align-items:center;gap:12px;font-weight:700;cursor:pointer;min-height:36px}
 .chk input{width:24px;height:24px;accent-color:var(--accent);margin:0}
+.chk input:disabled + span{opacity:.65}
+.hint{font-weight:400;color:var(--muted);font-size:.82rem;margin:-6px 0 0 36px}
+.opblock{display:grid;gap:16px}
 
 .imgs h3{margin:0 0 8px;font-size:.92rem}
 .thumbs{display:flex;gap:10px;flex-wrap:wrap}
 .th{position:relative;width:92px;height:92px;border-radius:10px;overflow:hidden;background:var(--film);border:1px solid var(--line);padding:0}
 .th img{width:100%;height:100%;object-fit:cover;display:block}
+.th.ph{display:flex;align-items:center;justify-content:center;color:#9fb0ba;font-size:.72rem;text-align:center;padding:4px}
 .th .x{position:absolute;top:4px;right:4px;width:26px;height:26px;border-radius:50%;border:0;background:rgba(0,0,0,.7);color:#fff;font-size:16px;line-height:1;cursor:pointer}
 .add{display:flex;align-items:center;justify-content:center;width:92px;height:92px;border:2px dashed var(--line);border-radius:10px;
   background:transparent;color:var(--accent);font-weight:650;font-size:.85rem;text-align:center;cursor:pointer}
@@ -123,21 +149,15 @@ fieldset.prio legend{font-weight:600;font-size:.92rem;padding:0;margin-bottom:6p
 .d-top{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
 .d-name{font-size:1.4rem;font-weight:700;margin:0}
 .d-pr{padding:5px 12px;border-radius:999px;background:var(--bar);color:var(--on);font-weight:700;font-size:.85rem}
+.d-chips{display:flex;gap:6px;flex-wrap:wrap;margin-top:-8px}
 dl{margin:0;display:grid;gap:12px}
 dt{font-size:.8rem;color:var(--muted)}
 dd{margin:2px 0 0;font-size:1.02rem;white-space:pre-wrap}
 dd a{color:var(--accent);font-weight:600}
-.actions{display:flex;gap:10px}
+.actions{display:flex;gap:10px;flex-wrap:wrap}
 .actions .btn{flex:1}
 .detail .notes{margin:0}
-
-/* sections */
-.sec{display:flex;justify-content:space-between;align-items:center;width:calc(100% - 24px);margin:16px 12px 8px;padding:11px 14px;
-  background:var(--surface);color:var(--ink);border:1px solid var(--line);border-radius:10px;font-weight:800;font-size:.98rem;cursor:pointer;text-align:left}
-.sec .n{color:var(--muted);font-weight:700;font-size:.85rem}
-.opblock{display:grid;gap:16px}
-.chk input:disabled + span{opacity:.65}
-.d-chips{display:flex;gap:6px;flex-wrap:wrap;margin-top:-8px}
+.detail .upd{border-radius:10px;padding:9px 12px;font-size:.9rem}
 
 /* viewer */
 .viewer{position:fixed;inset:0;z-index:40;background:var(--film);overflow:auto;display:flex;align-items:flex-start}
@@ -152,11 +172,17 @@ dd a{color:var(--accent);font-weight:600}
 
 <header class="top">
   <div class="top-row">
-    <h1>Operative record</h1>
-    <div><span class="count" id="count"></span><button class="linkbtn" id="moreBtn" aria-haspopup="true" aria-expanded="false">More</button></div>
+    <div><h1>Operative record</h1><button class="sync off" id="syncBar">Starting…</button></div>
+    <div><button class="linkbtn" id="moreBtn" aria-haspopup="true" aria-expanded="false">More</button></div>
   </div>
+  <div class="tabs" role="tablist" aria-label="List">
+    <button class="tab" id="tabMine" role="tab" aria-selected="true">My cases</button>
+    <button class="tab" id="tabTeam" role="tab" aria-selected="false">Team list</button>
+  </div>
+  <div class="cats" id="cats" role="tablist" aria-label="Category"></div>
   <input class="search" id="search" type="search" placeholder="Search name, diagnosis, procedure, phone" aria-label="Search cases">
   <div class="menu" id="menu" hidden>
+    <button id="mAcct">Account &amp; sync</button>
     <button id="mBackup">Back up all data</button>
     <button id="mRestore">Restore from backup</button>
     <button id="mCsv">Export list as CSV</button>
@@ -184,6 +210,7 @@ dd a{color:var(--accent);font-weight:600}
     <label class="f">Past history<textarea id="fHx" rows="3"></textarea></label>
     <label class="f">Diagnosis<input id="fDx" list="dxList" autocomplete="off"></label>
     <label class="f">Procedure<input id="fProc" list="procList" autocomplete="off"></label>
+    <label class="f">Consultant<select id="fCons" disabled></select></label>
     <datalist id="dxList"></datalist><datalist id="procList"></datalist>
 
     <fieldset class="prio">
@@ -194,6 +221,11 @@ dd a{color:var(--accent);font-weight:600}
         <label class="pr-opt p-low"><input type="radio" name="prio" value="low"><span>Low priority</span></label>
       </div>
     </fieldset>
+
+    <div class="plan" id="shareWrap" hidden>
+      <label class="chk"><input type="checkbox" id="fShare"><span>Share with team</span></label>
+      <div class="hint">Shared cases appear in the Team list. Everyone on the team can see and edit them.</div>
+    </div>
 
     <div class="plan">
       <label class="chk"><input type="checkbox" id="fPlanned"><span>Planned</span></label>
@@ -228,6 +260,16 @@ dd a{color:var(--accent);font-weight:600}
   <div class="detail" id="detailBody"></div>
 </section>
 
+<!-- account sheet -->
+<section class="sheet" id="acctSheet" hidden aria-label="Account and sync">
+  <div class="sheet-bar">
+    <button class="btn" id="acctBack">Back</button>
+    <h2>Account &amp; sync</h2>
+    <span style="width:64px"></span>
+  </div>
+  <div class="form" id="acctBody"></div>
+</section>
+
 <div class="viewer" id="viewer" hidden>
   <button class="close" id="viewerClose">Close</button>
   <img id="viewerImg" alt="Imaging">
@@ -235,25 +277,47 @@ dd a{color:var(--accent);font-weight:600}
 
 <script>
 'use strict';
-/* ---------- storage (IndexedDB, on this device only) ---------- */
-const STORE = 'cases';
-let db, cases = [], form = {id:null, pre:[], post:[]};
+/* =====================================================================
+   Settings. These values are not secret: access is protected by sign-in
+   and by the Firestore rules.
+   ===================================================================== */
+const FIREBASE_CONFIG = {
+  apiKey: "AIzaSyA9uaSikbpOx67mlc-obSU8cAUhySiiZ1Y",
+  authDomain: "operative-record.firebaseapp.com",
+  projectId: "operative-record",
+  storageBucket: "operative-record.firebasestorage.app",
+  messagingSenderId: "97287120763",
+  appId: "1:97287120763:web:7e7a460618321c7b3b3fde"
+};
+const FB_VER = '10.14.1';
+
+/* ---------- local storage (IndexedDB, on this device) ---------- */
+const STORE = 'cases', META = 'meta';
+let db, cases = [], form = {id:null, pre:[], post:[], removed:[]};
 const formUrls = [], detailUrls = [];
+let cloud = null, me = null, tab = 'mine', cat = 'unplanned', myDisplayName = '';
+const sync = {busy:false, last:0, err:'', teamErr:''};
 
 function openDB(){
   return new Promise((res, rej) => {
-    const r = indexedDB.open('operative-log', 1);   // same database name as before, so earlier cases are kept
-    r.onupgradeneeded = () => r.result.createObjectStore(STORE, {keyPath:'id', autoIncrement:true});
+    const r = indexedDB.open('operative-log', 2);   // same database as before, so earlier cases are kept
+    r.onupgradeneeded = () => {
+      const d = r.result;
+      if(!d.objectStoreNames.contains(STORE)) d.createObjectStore(STORE, {keyPath:'id', autoIncrement:true});
+      if(!d.objectStoreNames.contains(META)) d.createObjectStore(META, {keyPath:'k'});
+    };
     r.onsuccess = () => res(r.result);
     r.onerror = () => rej(r.error);
   });
 }
 const rq = r => new Promise((res, rej) => { r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); });
-const store = m => db.transaction(STORE, m).objectStore(STORE);
-const dbAll = () => rq(store('readonly').getAll());
-const dbGet = id => rq(store('readonly').get(id));
-const dbPut = rec => rq(store('readwrite').put(rec));
-const dbDel = id => rq(store('readwrite').delete(id));
+const os = (m, n = STORE) => db.transaction(n, m).objectStore(n);
+const dbAll = () => rq(os('readonly').getAll());
+const dbGet = id => rq(os('readonly').get(id));
+const dbPut = rec => rq(os('readwrite').put(rec));
+const dbDel = id => rq(os('readwrite').delete(id));
+const metaGet = k => rq(os('readonly', META).get(k)).then(r => r?.v);
+const metaSet = (k, v) => rq(os('readwrite', META).put({k, v}));
 
 /* ---------- helpers ---------- */
 const $ = id => document.getElementById(id);
@@ -262,24 +326,37 @@ const today = () => { const d = new Date(); return `${d.getFullYear()}-${String(
 const parts = iso => { const [y,m,d] = iso.split('-').map(Number); return new Date(y, m-1, d); };
 const MON = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
 const longDate = iso => { const d = parts(iso); return `${d.getDate()} ${MON[d.getMonth()]} ${d.getFullYear()}`; };
-function toast(msg){ document.querySelectorAll('.toast').forEach(x => x.remove()); const t = document.createElement('div'); t.className = 'toast'; t.textContent = msg; document.body.appendChild(t); setTimeout(() => t.remove(), 2600); }
+const hhmm = ms => new Date(ms).toLocaleTimeString([], {hour:'2-digit', minute:'2-digit'});
+function toast(msg, ms = 2600){ document.querySelectorAll('.toast').forEach(x => x.remove()); const t = document.createElement('div'); t.className = 'toast'; t.textContent = msg; document.body.appendChild(t); setTimeout(() => t.remove(), ms); }
+function whenStr(ms){
+  const d = new Date(ms), n = new Date(), y = new Date(n); y.setDate(n.getDate() - 1);
+  const same = (a, b) => a.toDateString() === b.toDateString(), t = hhmm(ms);
+  return same(d, n) ? `today ${t}` : same(d, y) ? `yesterday ${t}` : `${d.getDate()} ${MON[d.getMonth()]} ${t}`;
+}
 function mkUrl(b, pool){ const u = URL.createObjectURL(b); pool.push(u); return u; }
 function freePool(pool){ pool.forEach(u => URL.revokeObjectURL(u)); pool.length = 0; }
+const uuid = () => (crypto.randomUUID ? crypto.randomUUID() : 'id-' + Date.now().toString(36) + Math.random().toString(36).slice(2, 12));
+const imgEntry = blob => ({iid: uuid(), blob, up: false});
+const nameOf = e => (e || '').split('@')[0] || 'team member';
+const CONSULTANTS = ['Dr Mostafa Kandeel'];          // the Consultant box is locked on the first name for now
+const DEFAULT_CONSULTANT = CONSULTANTS[0];
+const consOf = c => c.consultant || DEFAULT_CONSULTANT;
+const myName = () => myDisplayName || nameOf(me?.email);
 
 const PR_LABEL = {highest:'Highest priority', high:'High priority', low:'Low priority'};
 const PR_RANK = {highest:0, high:1, low:2};
-const prioOf = c => PR_LABEL[c.priority] ? c.priority : 'low';     // cases saved before priority existed show as low
-const isPlanned = c => c.planned !== false && !!c.date;            // cases saved before "planned" existed count as planned if they have a date
-const isOperated = c => c.operated === true || (c.operated === undefined && (c.post?.length || 0) > 0);  // older cases with post-op images count as operated
+const prioOf = c => PR_LABEL[c.priority] ? c.priority : 'low';
+const isPlanned = c => c.planned !== false && !!c.date;
+const isOperated = c => c.operated === true || (c.operated === undefined && (c.post?.length || 0) > 0);
 const isComp = c => isOperated(c) && c.complications === true;
 const isDischarged = c => isOperated(c) && c.discharged === true;
 const SECTIONS = [['unplanned','Unplanned'], ['planned','Planned'], ['complicated','Complicated'], ['discharged','Discharged']];
-const collapsed = new Set();
 const sectionOf = c => isDischarged(c) ? 'discharged' : isComp(c) ? 'complicated' : isPlanned(c) ? 'planned' : 'unplanned';
-// earliest first: by date of operation when planned, otherwise by date the case was added
 const added = c => c.created || c.id || 0;
 const sortKey = c => isPlanned(c) ? parts(c.date).getTime() : added(c);
-const byKey = (a, b) => sortKey(a) - sortKey(b) || added(a) - added(b) || a.id - b.id;
+const byKey = (a, b) => sortKey(a) - sortKey(b) || added(a) - added(b) || (a.id || 0) - (b.id || 0);
+const isMine = c => !c.deleted && c.scope !== 'team' && (!me || !c.ownerUid || c.ownerUid === me.uid);
+const isTeamCase = c => !c.deleted && c.scope === 'team';
 const PHONE_SVG = '<svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6.6 10.8a15.1 15.1 0 006.6 6.6l2.2-2.2a1 1 0 011-.25 11.4 11.4 0 003.6.6 1 1 0 011 1V20a1 1 0 01-1 1A17 17 0 013 4a1 1 0 011-1h3.5a1 1 0 011 1c0 1.25.2 2.45.6 3.6a1 1 0 01-.25 1z"/></svg>';
 
 const NOTES_HTML = `<details class="notes" open>
@@ -293,21 +370,243 @@ const NOTES_HTML = `<details class="notes" open>
   </ul>
 </details>`;
 
-async function shrink(file){
+async function resizeTo(blob, max, q){
+  const bmp = await createImageBitmap(blob);
+  const s = Math.min(1, max / Math.max(bmp.width, bmp.height));
+  const c = document.createElement('canvas');
+  c.width = Math.round(bmp.width * s); c.height = Math.round(bmp.height * s);
+  c.getContext('2d').drawImage(bmp, 0, 0, c.width, c.height);
+  return new Promise(r => c.toBlob(r, 'image/jpeg', q));
+}
+async function shrink(file){ try{ return await resizeTo(file, 1600, .85); }catch{ return file; } }   // kept on the phone
+const b2d = b => new Promise(r => { const f = new FileReader(); f.onload = () => r(f.result); f.readAsDataURL(b); });
+const d2b = d => fetch(d).then(r => r.blob());
+// smaller copy that is shared with the team (must fit in one database document)
+async function cloudCopy(blob){
+  let max = 1280, q = .72, out = blob;
   try{
-    const bmp = await createImageBitmap(file);
-    const s = Math.min(1, 1600 / Math.max(bmp.width, bmp.height));
-    const c = document.createElement('canvas');
-    c.width = Math.round(bmp.width * s); c.height = Math.round(bmp.height * s);
-    c.getContext('2d').drawImage(bmp, 0, 0, c.width, c.height);
-    return await new Promise(r => c.toBlob(r, 'image/jpeg', .85));
-  }catch{ return file; }
+    for(let i = 0; i < 6; i++){
+      out = await resizeTo(blob, max, q);
+      if(out.size <= 600 * 1024) break;
+      max = Math.round(max * .85); q = Math.max(.5, q - .05);
+    }
+  }catch{ out = blob; }
+  if(out.size > 700 * 1024) throw Object.assign(new Error('Image too large to sync'), {code:'too-large'});
+  return b2d(out);
+}
+
+/* ---------- migrate cases saved by earlier versions ---------- */
+async function migrate(){
+  for(const c of await dbAll()){
+    let ch = false;
+    if(!c.cid){ c.cid = uuid(); ch = true; }
+    if(!c.scope){ c.scope = 'private'; ch = true; }
+    for(const k of ['pre','post']){
+      if(!Array.isArray(c[k])){ c[k] = []; ch = true; }
+      if(c[k].some(x => x instanceof Blob)){ c[k] = c[k].map(x => x instanceof Blob ? imgEntry(x) : x); ch = true; }
+    }
+    if(ch){
+      c.dirty = true; c.rev = c.rev || c.updated || c.created || Date.now();
+      c.ownerUid = c.ownerUid || ''; c.delImgs = c.delImgs || [];
+      await dbPut(c);
+    }
+  }
+}
+
+/* =====================================================================
+   Cloud adapter (Firebase). Everything that talks to Firebase is here.
+   ===================================================================== */
+async function makeFirebaseCloud(){
+  const base = `https://www.gstatic.com/firebasejs/${FB_VER}/`;
+  const [appM, authM, fsM] = await Promise.all([
+    import(base + 'firebase-app.js'), import(base + 'firebase-auth.js'), import(base + 'firebase-firestore.js')
+  ]);
+  const app = appM.initializeApp(FIREBASE_CONFIG);
+  const auth = authM.getAuth(app);
+  const fdb = fsM.getFirestore(app);
+  const T = (p, ms = 25000) => Promise.race([p, new Promise((_, rej) => setTimeout(() => rej(Object.assign(new Error('timeout'), {code:'timeout'})), ms))]);
+  const caseCol = (scope, uid) => scope === 'team' ? fsM.collection(fdb, 'sharedCases') : fsM.collection(fdb, 'users', uid, 'cases');
+  const adapter = {
+    user: null,
+    onAuth(cb){ return authM.onAuthStateChanged(auth, u => { adapter.user = u ? {uid:u.uid, email:(u.email || '').toLowerCase()} : null; cb(adapter.user); }); },
+    signIn: (email, pw) => authM.signInWithEmailAndPassword(auth, email, pw),
+    signOut: () => authM.signOut(auth),
+    resetPassword: email => authM.sendPasswordResetEmail(auth, email),
+    async listCases(scope, uid, sinceMs){
+      const q = fsM.query(caseCol(scope, uid), fsM.where('updatedAt', '>=', fsM.Timestamp.fromMillis(sinceMs)), fsM.orderBy('updatedAt'));
+      const snap = await T(fsM.getDocsFromServer(q));
+      return snap.docs.map(d => { const x = d.data(); return {...x, cid:d.id, updatedAt: x.updatedAt?.toMillis?.() ?? 0}; });
+    },
+    putCase: (scope, uid, cid, data) => T(fsM.setDoc(fsM.doc(caseCol(scope, uid), cid), {...data, updatedAt: fsM.serverTimestamp()})),
+    putImage: (iid, data) => T(fsM.setDoc(fsM.doc(fdb, 'images', iid), {...data, updatedAt: fsM.serverTimestamp()}), 90000),
+    async getImage(iid){ const s = await T(fsM.getDocFromServer(fsM.doc(fdb, 'images', iid)), 90000); return s.exists() ? s.data() : null; },
+    setImageShared: (iid, shared) => T(fsM.updateDoc(fsM.doc(fdb, 'images', iid), {shared})),
+    deleteImage: iid => T(fsM.deleteDoc(fsM.doc(fdb, 'images', iid)))
+  };
+  return adapter;
+}
+
+/* =====================================================================
+   Sync: this phone is the master copy; changes are queued and sent when
+   there is internet. Last save wins if two people edit the same case.
+   ===================================================================== */
+const caseData = c => {
+  const s = v => v ?? '';
+  return {
+    name:s(c.name), age:s(c.age), contact:s(c.contact), history:s(c.history), diagnosis:s(c.diagnosis), procedure:s(c.procedure), consultant:consOf(c),
+    priority:prioOf(c), planned:isPlanned(c), date:s(c.date),
+    operated:isOperated(c), opNotes:s(c.opNotes), followUp:s(c.followUp),
+    complications:c.complications === true, compText:s(c.compText), discharged:c.discharged === true,
+    created:c.created || Date.now(), ownerUid:c.ownerUid || me.uid, ownerEmail:c.ownerEmail || me.email, ownerName:s(c.ownerName),
+    editedBy:me.email, editedByName:myName(),
+    deleted:false, pre:c.pre.map(e => e.iid), post:c.post.map(e => e.iid)
+  };
+};
+function mergeImgs(localArr, iids){
+  const m = new Map((localArr || []).map(e => [e.iid, e]));
+  return iids.map(id => m.get(id) || {iid:id, blob:null, up:true});
+}
+function fromRemote(scope, d, local){
+  const r = {
+    ...(local || {}), cid:d.cid, scope,
+    name:d.name || '', age:d.age ?? '', contact:d.contact || '', history:d.history || '', diagnosis:d.diagnosis || '', procedure:d.procedure || '',
+    consultant:d.consultant || DEFAULT_CONSULTANT,
+    priority:d.priority || 'low', planned:d.planned !== false && !!d.date, date:d.date || '',
+    operated:d.operated === true, opNotes:d.opNotes || '', followUp:d.followUp || '',
+    complications:d.complications === true, compText:d.compText || '', discharged:d.discharged === true,
+    created:d.created || Date.now(), ownerUid:d.ownerUid || '', ownerEmail:d.ownerEmail || '', ownerName:d.ownerName || '',
+    editedBy:d.editedBy || '', editedByName:d.editedByName || '',
+    rev:d.updatedAt, remoteRev:d.updatedAt, dirty:false, deleted:false, syncedScope:scope, remoteExists:true, delImgs:[],
+    pre:mergeImgs(local?.pre, d.pre || []), post:mergeImgs(local?.post, d.post || [])
+  };
+  if(local?.id !== undefined) r.id = local.id; else delete r.id;
+  return r;
+}
+// returns {case, by} when someone else changed this case (used for the blue badges and the pop-up)
+async function applyRemote(scope, d, byCid, quiet){
+  const local = byCid.get(d.cid);
+  if(d.deleted){
+    if(local && local.scope === scope && !local.dirty){ await dbDel(local.id); byCid.delete(d.cid); }
+    return null;
+  }
+  if(local && local.dirty) return null;                  // your unsent edits win until they are uploaded
+  const rec = fromRemote(scope, d, local);
+  const newer = !local || d.updatedAt > (local.remoteRev || 0);
+  let note = null;
+  if(newer && !quiet && scope === 'team' && d.editedBy && d.editedBy !== me.email){
+    rec.unseen = true;
+    rec.upd = {by: d.editedByName || nameOf(d.editedBy), at: d.updatedAt, isNew: !local};
+    note = {case: rec.name, by: rec.upd.by};
+  }
+  rec.id = await dbPut(rec); byCid.set(rec.cid, rec);
+  return note;
+}
+async function pushCase(c0){
+  let c = await dbGet(c0.id);
+  if(!c || !c.dirty) return;
+  const startRev = c.rev, shared = c.scope === 'team';
+  if(c.deleted){
+    await cloud.putCase(c.syncedScope || c.scope, me.uid, c.cid, {deleted:true, ownerUid:c.ownerUid || me.uid, editedBy:me.email});
+    for(const e of [...c.pre, ...c.post]) if(e.up){ try{ await cloud.deleteImage(e.iid); }catch{} }
+    await dbDel(c.id); return;
+  }
+  for(const k of ['pre','post']) for(const e of c[k]) if(e.blob && !e.up){
+    await cloud.putImage(e.iid, {cid:c.cid, kind:k, ownerUid:me.uid, shared, data: await cloudCopy(e.blob)});
+    e.up = true;
+  }
+  const moved = c.syncedScope && c.syncedScope !== c.scope;
+  if(moved) for(const e of [...c.pre, ...c.post]) if(e.up){ try{ await cloud.setImageShared(e.iid, shared); }catch{} }
+  await cloud.putCase(c.scope, me.uid, c.cid, caseData(c));
+  if(moved) await cloud.putCase(c.syncedScope, me.uid, c.cid, {deleted:true, ownerUid:c.ownerUid || me.uid, editedBy:me.email});
+  for(const iid of c.delImgs || []){ try{ await cloud.deleteImage(iid); }catch{} }
+  const fresh = await dbGet(c.id); if(!fresh) return;
+  const up = new Set([...c.pre, ...c.post].filter(e => e.up).map(e => e.iid));
+  for(const k of ['pre','post']) for(const e of fresh[k]) if(up.has(e.iid)) e.up = true;
+  fresh.syncedScope = c.scope; fresh.remoteExists = true;
+  if(fresh.rev === startRev){ fresh.dirty = false; fresh.delImgs = []; }
+  await dbPut(fresh);
+}
+async function fetchMissingImages(){
+  for(const c of await dbAll()){
+    if(c.deleted) continue;
+    for(const e of [...c.pre, ...c.post]) if(!e.blob){
+      let r = null;
+      try{ r = await cloud.getImage(e.iid); }catch(err){ if(err.code === 'permission-denied' || err.code === 'not-found') continue; throw err; }
+      if(!r || !r.data) continue;
+      const blob = await d2b(r.data);
+      const fresh = await dbGet(c.id); if(!fresh) continue;
+      for(const x of [...fresh.pre, ...fresh.post]) if(x.iid === e.iid){ x.blob = blob; x.up = true; }
+      await dbPut(fresh);
+    }
+  }
+}
+function errMsg(e){
+  const code = e?.code || '', m = e?.message || '';
+  if(code.includes('permission')) return 'Not allowed. Your email may be missing from the access rules.';
+  if(code === 'unavailable' || code === 'timeout' || /network|offline|fetch/i.test(m)) return 'Could not reach the server. It will retry.';
+  if(code.includes('resource-exhausted')) return 'Free daily limit reached. It will retry later.';
+  if(code === 'too-large') return 'An image is too large to sync.';
+  return m || 'Unknown error';
+}
+let syncTimer = null;
+function scheduleSync(){ clearTimeout(syncTimer); syncTimer = setTimeout(() => syncNow(), 900); }
+const pendingCount = () => cases.filter(c => c.dirty && (c.scope === 'team' || !me || !c.ownerUid || c.ownerUid === me.uid)).length;
+
+async function syncNow(manual){
+  if(!cloud || !me || sync.busy) return;
+  if(!navigator.onLine){ renderSyncBar(); if(manual) toast('No internet. Changes will upload later.'); return; }
+  sync.busy = true; sync.err = ''; sync.teamErr = ''; renderSyncBar();
+  try{
+    for(const c of await dbAll()){                          // cases made before sign-in now belong to this account
+      if(c.scope !== 'team' && !c.ownerUid && !c.deleted){ c.ownerUid = me.uid; c.ownerEmail = me.email; c.ownerName = myName(); c.dirty = true; c.rev = Date.now(); await dbPut(c); }
+    }
+    for(const c of (await dbAll()).filter(x => x.dirty && (x.scope === 'team' || x.ownerUid === me.uid))) await pushCase(c);
+    const byCid = new Map((await dbAll()).map(c => [c.cid, c]));
+    const notes = [];
+    for(const scope of ['private', 'team']){
+      const key = scope === 'team' ? 'cur:team' : 'cur:private:' + me.uid;
+      const stored = await metaGet(key), since = stored ?? 0;
+      const first = scope === 'team' && stored == null;      // the first download on a phone is not an "update"
+      let docs;
+      try{ docs = await cloud.listCases(scope, me.uid, since); }
+      catch(e){ if(scope === 'team' && (e.code || '').includes('permission')){ sync.teamErr = errMsg(e); continue; } throw e; }
+      let max = since;
+      for(const d of docs){ const n = await applyRemote(scope, d, byCid, first); if(n) notes.push(n); if(d.updatedAt > max) max = d.updatedAt; }
+      if(docs.length) await metaSet(key, Math.max(0, max - 5000)); else if(first) await metaSet(key, 0);
+    }
+    await fetchMissingImages();
+    sync.last = Date.now(); await metaSet('lastSync', sync.last);
+    if(notes.length){
+      await refresh();
+      toast(notes.length === 1 ? `${notes[0].by} updated ${notes[0].case}` : `${notes.length} case updates from your team`, 5000);
+    }else if(manual) toast('Synced');
+  }catch(e){ sync.err = errMsg(e); console.warn('sync failed', e); }
+  finally{ sync.busy = false; await refresh(); }
+}
+
+async function onAuthChange(u){
+  me = u;
+  if(u){
+    const last = await metaGet('lastUid');
+    if(last && last !== u.uid){                             // someone else uses this phone: drop the other person's cached team copies
+      for(const c of await dbAll()) if(c.scope === 'team') await dbDel(c.id);
+      await metaSet('cur:team', null);
+    }
+    await metaSet('lastUid', u.uid);
+    myDisplayName = (await metaGet('name:' + u.uid)) || '';
+    await refresh();
+    if(!$('acctSheet').hidden) $('acctSheet').hidden = true;
+    syncNow();
+  }else{ await refresh(); }
+  renderSyncBar(); renderAcct();
 }
 
 /* ---------- list ---------- */
+const updText = u => `${u.isNew ? 'New case shared by' : 'Updated by'} ${esc(u.by)} · ${whenStr(u.at)}`;
 function cardHTML(c){
   const p = prioOf(c), planned = isPlanned(c), d = planned ? parts(c.date) : null, op = isOperated(c);
   return `<button class="case p-${p}" data-id="${c.id}">
+    ${c.unseen && c.upd ? `<div class="upd">${updText(c.upd)}</div>` : ''}
     <div class="date">${planned ? `<b>${d.getDate()}</b><span>${MON[d.getMonth()]} ${d.getFullYear()}</span>` : `<span class="np">Not<br>planned</span>`}</div>
     <div>
       <div class="c-name">${esc(c.name)}${c.age !== '' && c.age != null ? ` <span class="c-age">${esc(c.age)} y</span>` : ''}</div>
@@ -320,34 +619,69 @@ function cardHTML(c){
         ${op ? `<span class="tag st">Operated</span>` : ''}
         ${isComp(c) ? `<span class="tag st">Complications</span>` : ''}
         ${isDischarged(c) ? `<span class="tag st">Discharged</span>` : ''}
+        ${c.scope === 'team' ? `<span class="tag">By ${esc(c.ownerName || nameOf(c.ownerEmail))}</span>` : ''}
         ${c.pre?.length ? `<span class="tag">Pre ${c.pre.length}</span>` : ''}
         ${op && c.post?.length ? `<span class="tag">Post ${c.post.length}</span>` : ''}
+        ${c.dirty ? `<span class="tag">Waiting to upload</span>` : ''}
       </div>
     </div></button>`;
 }
+const bdge = n => n ? `<span class="bd" aria-label="${n} new update${n === 1 ? '' : 's'}">${n}</span>` : '';
+function renderTabs(){
+  const mineL = cases.filter(isMine), teamL = me ? cases.filter(isTeamCase) : [];
+  $('tabMine').innerHTML = `My cases (${mineL.length})${bdge(mineL.filter(c => c.unseen).length)}`;
+  $('tabTeam').innerHTML = (me ? `Team list (${teamL.length})` : 'Team list') + bdge(teamL.filter(c => c.unseen).length);
+  $('tabMine').setAttribute('aria-selected', String(tab === 'mine')); $('tabTeam').setAttribute('aria-selected', String(tab === 'team'));
+  const cur = tab === 'team' ? teamL : mineL;
+  $('cats').innerHTML = SECTIONS.map(([k, label]) => {
+    const inCat = cur.filter(c => sectionOf(c) === k);
+    return `<button class="ctab" id="cat-${k}" data-cat="${k}" role="tab" aria-selected="${cat === k}">${label}<small>${inCat.length}</small>${bdge(inCat.filter(c => c.unseen).length)}</button>`;
+  }).join('');
+}
+const CAT_HINT = {unplanned:'Cases without a date of operation appear here.', planned:'Cases with a date of operation appear here.',
+  complicated:'Operated cases with complications appear here.', discharged:'Cases marked Complications resolved / Discharged appear here.'};
 function renderList(){
+  renderTabs();
+  if(tab === 'team' && !me){
+    $('list').innerHTML = `<div class="empty"><b>Sign in to see the team list</b>Shared cases from your operating team appear here. Your own cases stay on this phone either way.<br><button class="btn primary" id="goSignin">Sign in</button></div>`;
+    return;
+  }
   const q = $('search').value.trim().toLowerCase();
-  const rows = cases.filter(c => !q || [c.name, c.diagnosis, c.procedure, c.contact, c.compText].join(' ').toLowerCase().includes(q));
-  $('count').textContent = `${cases.length} case${cases.length === 1 ? '' : 's'}`;
-  if(!rows.length){
-    $('list').innerHTML = cases.length
-      ? `<div class="empty"><b>No matches</b>Try a different name, diagnosis, procedure or number.</div>`
+  const all = cases.filter(tab === 'team' ? isTeamCase : isMine);
+  if(!all.length){
+    $('list').innerHTML = tab === 'team'
+      ? `<div class="empty"><b>No shared cases yet</b>Open one of your cases, tap Edit, and switch on Share with team.${sync.teamErr ? `<br><br>${esc(sync.teamErr)}` : ''}</div>`
       : `<div class="empty"><b>No cases yet</b>Tap Add case to log your first patient.</div>`;
     return;
   }
-  let html = '';
-  for(const [key, label] of SECTIONS){
-    const items = rows.filter(c => sectionOf(c) === key).sort(byKey);
-    if(!items.length) continue;
-    const open = !!q || !collapsed.has(key);
-    html += `<button class="sec" data-sec="${key}" aria-expanded="${open}"><span>${label}</span><span class="n">${items.length} ${open ? '▾' : '▸'}</span></button>`;
-    if(open) html += items.map(cardHTML).join('');
+  if(q){                                                   // searching looks in every category
+    const rows = all.filter(c => [c.name, c.diagnosis, c.procedure, c.contact, c.compText].join(' ').toLowerCase().includes(q));
+    if(!rows.length){ $('list').innerHTML = `<div class="empty"><b>No matches</b>Try a different name, diagnosis, procedure or number.</div>`; return; }
+    let html = '';
+    for(const [key, label] of SECTIONS){
+      const items = rows.filter(c => sectionOf(c) === key).sort(byKey);
+      if(items.length) html += `<div class="sec"><span>${label}</span><span class="n">${items.length}</span></div>` + items.map(cardHTML).join('');
+    }
+    $('list').innerHTML = html; return;
   }
-  $('list').innerHTML = html;
+  const items = all.filter(c => sectionOf(c) === cat).sort(byKey);
+  const label = SECTIONS.find(x => x[0] === cat)[1];
+  $('list').innerHTML = items.length ? items.map(cardHTML).join('') : `<div class="empty"><b>No ${label.toLowerCase()} cases</b>${CAT_HINT[cat]}</div>`;
 }
-async function refresh(){ cases = await dbAll(); renderList(); fillSuggestions(); }
+function statusInfo(){
+  if(!cloud) return {t:'Saved on this phone · sync unavailable', c:'off'};
+  if(!me) return {t:'Saved on this phone · tap to sign in', c:'off'};
+  if(sync.busy) return {t:'Syncing…', c:'busy'};
+  const n = pendingCount();
+  if(!navigator.onLine) return {t:`Offline · ${n} waiting to upload`, c:'off'};
+  if(sync.err) return {t:'Sync problem · tap for details', c:'err'};
+  if(n) return {t:`${n} waiting to upload`, c:'busy'};
+  return {t: sync.last ? `Synced ${hhmm(sync.last)}` : 'Signed in', c:'ok'};
+}
+function renderSyncBar(){ const s = statusInfo(); const b = $('syncBar'); b.textContent = s.t; b.className = 'sync ' + s.c; }
+async function refresh(){ cases = await dbAll(); renderList(); fillSuggestions(); renderSyncBar(); }
 function fillSuggestions(){
-  const uniq = k => [...new Set(cases.map(c => (c[k] || '').trim()).filter(Boolean))].sort();
+  const uniq = k => [...new Set(cases.filter(c => !c.deleted).map(c => (c[k] || '').trim()).filter(Boolean))].sort();
   $('dxList').innerHTML = uniq('diagnosis').map(v => `<option value="${esc(v)}">`).join('');
   $('procList').innerHTML = uniq('procedure').map(v => `<option value="${esc(v)}">`).join('');
 }
@@ -355,12 +689,15 @@ function fillSuggestions(){
 /* ---------- form ---------- */
 function thumbs(kind){
   const box = $(kind + 'Thumbs'); box.innerHTML = '';
-  form[kind].forEach((b, i) => {
-    const w = document.createElement('div'); w.className = 'th';
-    w.innerHTML = `<img alt="${kind === 'pre' ? 'Pre-op' : 'Post-op'} image ${i+1}"><button class="x" aria-label="Remove image">×</button>`;
-    const img = w.querySelector('img'); img.src = mkUrl(b, formUrls);
-    img.onclick = () => openViewer(img.src);
-    w.querySelector('.x').onclick = () => { form[kind].splice(i, 1); thumbs(kind); };
+  form[kind].forEach((e, i) => {
+    const w = document.createElement('div'); w.className = 'th' + (e.blob ? '' : ' ph');
+    if(e.blob){
+      w.innerHTML = `<img alt="${kind === 'pre' ? 'Pre-op' : 'Post-op'} image ${i+1}"><button class="x" aria-label="Remove image">×</button>`;
+      const img = w.querySelector('img'); img.src = mkUrl(e.blob, formUrls); img.onclick = () => openViewer(img.src);
+    }else{
+      w.innerHTML = `Waiting to download<button class="x" aria-label="Remove image">×</button>`;
+    }
+    w.querySelector('.x').onclick = () => { const [r] = form[kind].splice(i, 1); if(r.up) form.removed.push(r.iid); thumbs(kind); };
     box.appendChild(w);
   });
   const a = document.createElement('button'); a.className = 'add'; a.type = 'button'; a.textContent = 'Add image';
@@ -382,13 +719,17 @@ function syncOperated(){
 }
 function openForm(c){
   freePool(formUrls);
-  form = {id: c?.id ?? null, pre: [...(c?.pre || [])], post: [...(c?.post || [])]};
+  form = {id: c?.id ?? null, pre: [...(c?.pre || [])], post: [...(c?.post || [])], removed: []};
   $('formTitle').textContent = c ? 'Edit case' : 'New case';
   $('fName').value = c?.name || ''; $('fAge').value = c?.age ?? '';
   $('fPhone').value = c?.contact || ''; $('fHx').value = c?.history || '';
   $('fDx').value = c?.diagnosis || ''; $('fProc').value = c?.procedure || '';
+  $('fCons').value = c ? consOf(c) : DEFAULT_CONSULTANT;
   const p = c ? prioOf(c) : '';
   document.querySelectorAll('input[name=prio]').forEach(r => r.checked = r.value === p);
+  const owner = !c || !c.ownerUid || (me && c.ownerUid === me.uid);
+  $('shareWrap').hidden = !(me && owner);                   // only the owner decides who sees a case
+  $('fShare').checked = c ? c.scope === 'team' : (tab === 'team' && !!me);
   $('fPlanned').checked = c ? isPlanned(c) : false;
   $('fDate').value = c?.date || '';
   $('fOperated').checked = c ? isOperated(c) : false;
@@ -402,7 +743,7 @@ function openForm(c){
 }
 function closeForm(){ $('formSheet').hidden = true; freePool(formUrls); }
 async function addFiles(kind, files){
-  for(const f of files) form[kind].push(await shrink(f));
+  for(const f of files) form[kind].push(imgEntry(await shrink(f)));
   thumbs(kind);
 }
 ['pre','post'].forEach(k => $(k + 'File').addEventListener('change', async e => { await addFiles(k, [...e.target.files]); e.target.value = ''; }));
@@ -420,20 +761,32 @@ async function saveCase(){
   if(!prio){ toast('Choose a priority'); return; }
   if(planned && !date){ toast('Enter the date of operation'); $('fDate').focus(); return; }
   const prev = form.id ? await dbGet(form.id) : null;
+  const scope = !$('shareWrap').hidden ? ($('fShare').checked ? 'team' : 'private') : (prev?.scope || 'private');
   const rec = {
     name, age: $('fAge').value.trim(), contact: $('fPhone').value.trim(), history: $('fHx').value.trim(),
-    diagnosis: $('fDx').value.trim(), procedure: $('fProc').value.trim(),
+    diagnosis: $('fDx').value.trim(), procedure: $('fProc').value.trim(), consultant: $('fCons').value || DEFAULT_CONSULTANT,
     priority: prio, planned, date,
     operated, opNotes: $('fOpNotes').value.trim(), followUp: $('fFollow').value.trim(),
     complications: operated && $('fComp').checked, compText: $('fCompText').value.trim(),
     discharged: operated && $('fDis').checked,
     pre: form.pre, post: form.post,
-    created: prev?.created || Date.now(), updated: Date.now()
+    created: prev?.created || Date.now(), updated: Date.now(),
+    cid: prev?.cid || uuid(), scope,
+    ownerUid: prev ? (prev.ownerUid || '') : (me?.uid || ''), ownerEmail: prev ? (prev.ownerEmail || '') : (me?.email || ''),
+    ownerName: prev ? (prev.ownerName || '') : (me ? myName() : ''),
+    editedBy: me?.email || prev?.editedBy || '', editedByName: me ? myName() : (prev?.editedByName || ''),
+    unseen: false, upd: null, remoteRev: prev?.remoteRev || 0,
+    rev: Math.max(Date.now(), (prev?.rev || 0) + 1), dirty: true,
+    syncedScope: prev?.syncedScope || null, remoteExists: prev?.remoteExists || false,
+    delImgs: [...(prev?.delImgs || []), ...form.removed]
   };
   if(form.id) rec.id = form.id;
   const id = await dbPut(rec);
   const detailOpen = !$('detailSheet').hidden;
-  closeForm(); await refresh(); toast('Case saved');
+  closeForm();
+  if(tab === 'team' && scope !== 'team') tab = 'mine'; else if(tab === 'mine' && scope === 'team') tab = 'team';
+  cat = sectionOf(rec);                                     // follow the case to the list it now belongs to
+  await refresh(); toast('Case saved'); scheduleSync();
   if(detailOpen) showDetail(rec.id || id);
 }
 
@@ -443,11 +796,16 @@ async function showDetail(id){
   freePool(detailUrls);
   const p = prioOf(c), op = isOperated(c), comp = isComp(c), dis = isDischarged(c);
   const grid = (arr, label) => arr?.length
-    ? `<div class="imgs"><h3>${label}</h3><div class="thumbs">${arr.map((_, i) => `<button class="th" data-k="${label}" data-i="${i}" aria-label="${label} image ${i+1}"><img alt=""></button>`).join('')}</div></div>`
+    ? `<div class="imgs"><h3>${label}</h3><div class="thumbs">${arr.map((e, i) => e.blob
+        ? `<button class="th" data-k="${label}" data-i="${i}" aria-label="${label} image ${i+1}"><img alt=""></button>`
+        : `<div class="th ph">Waiting to download</div>`).join('')}</div></div>`
     : `<div class="imgs"><h3>${label}</h3><div class="c-dx">No images added</div></div>`;
   const tel = (c.contact || '').replace(/[^\d+]/g, '');
-  const chips = [op && 'Operated', comp && 'Complications', dis && 'Discharged'].filter(Boolean).map(t => `<span class="tag st">${t}</span>`).join('');
+  const chips = [c.scope === 'team' && 'Shared with team', op && 'Operated', comp && 'Complications', dis && 'Discharged'].filter(Boolean).map(t => `<span class="tag st">${t}</span>`).join('');
+  const isOwner = !c.ownerUid || (me && c.ownerUid === me.uid);
+  const upd = c.unseen && c.upd ? c.upd : null;
   $('detailBody').innerHTML = `
+    ${upd ? `<div class="upd">${updText(upd)}</div>` : ''}
     <div class="d-top p-${p}"><h3 class="d-name">${esc(c.name)}</h3><span class="d-pr">${PR_LABEL[p]}</span></div>
     ${chips ? `<div class="d-chips">${chips}</div>` : ''}
     <dl>
@@ -457,26 +815,32 @@ async function showDetail(id){
       <div><dt>Past history</dt><dd>${esc(c.history) || '—'}</dd></div>
       <div><dt>Diagnosis</dt><dd>${esc(c.diagnosis) || '—'}</dd></div>
       <div><dt>Procedure</dt><dd>${esc(c.procedure) || '—'}</dd></div>
+      <div><dt>Consultant</dt><dd>${esc(consOf(c))}</dd></div>
       ${op ? `<div><dt>Operative notes</dt><dd>${esc(c.opNotes) || '—'}</dd></div>
       <div><dt>Post-operative follow up</dt><dd>${esc(c.followUp) || '—'}</dd></div>` : ''}
       ${comp ? `<div><dt>Complications</dt><dd>${esc(c.compText) || '—'}</dd></div>` : ''}
       ${dis ? `<div><dt>Status</dt><dd>${comp ? 'Complications resolved / Discharged' : 'Discharged'}</dd></div>` : ''}
+      ${c.scope === 'team' ? `<div><dt>Shared by</dt><dd>${esc(c.ownerName || nameOf(c.ownerEmail))}</dd></div>
+      <div><dt>Last updated</dt><dd>${esc(c.editedByName || nameOf(c.editedBy))} · ${whenStr(c.remoteRev || c.rev)}</dd></div>` : ''}
     </dl>
     ${grid(c.pre, 'Pre-op imaging')}
     ${op ? grid(c.post, 'Post-op imaging') : ''}
     ${NOTES_HTML}
-    <div class="actions"><button class="btn primary" id="editBtn">Edit case</button><button class="btn danger" id="delBtn">Delete case</button></div>`;
-  $('detailBody').querySelectorAll('.th').forEach(t => {
+    <div class="actions"><button class="btn primary" id="editBtn">Edit case</button>${isOwner ? '<button class="btn danger" id="delBtn">Delete case</button>' : ''}</div>`;
+  $('detailBody').querySelectorAll('button.th').forEach(t => {
     const arr = t.dataset.k.startsWith('Pre') ? c.pre : c.post;
-    const img = t.querySelector('img'); img.src = mkUrl(arr[+t.dataset.i], detailUrls);
+    const img = t.querySelector('img'); img.src = mkUrl(arr[+t.dataset.i].blob, detailUrls);
     t.onclick = () => openViewer(img.src);
   });
   $('editBtn').onclick = () => openForm(c);
-  $('delBtn').onclick = async () => {
+  if($('delBtn')) $('delBtn').onclick = async () => {
     if(!confirm(`Delete ${c.name}? This cannot be undone.`)) return;
-    await dbDel(c.id); $('detailSheet').hidden = true; freePool(detailUrls); await refresh(); toast('Case deleted');
+    if(c.remoteExists || c.syncedScope){ c.deleted = true; c.dirty = true; c.rev = Math.max(Date.now(), (c.rev || 0) + 1); await dbPut(c); scheduleSync(); }
+    else await dbDel(c.id);
+    $('detailSheet').hidden = true; freePool(detailUrls); await refresh(); toast('Case deleted');
   };
   $('detailSheet').hidden = false; $('detailSheet').scrollTop = 0;
+  if(c.unseen){ const f = await dbGet(id); if(f){ f.unseen = false; await dbPut(f); await refresh(); } }   // opening a case marks its update as seen
 }
 
 /* ---------- image viewer ---------- */
@@ -484,35 +848,103 @@ function openViewer(src){ $('viewerImg').src = src; $('viewer').classList.remove
 $('viewerImg').onclick = () => $('viewer').classList.toggle('zoom');
 $('viewerClose').onclick = () => { $('viewer').hidden = true; };
 
+/* ---------- account & sync sheet ---------- */
+function authMsg(e){
+  const c = e?.code || '', m = e?.message || '';
+  if(c.includes('api-key')) return 'The app key looks wrong. Copy the Firebase settings again and send them to your developer.';
+  if(c === 'auth/invalid-credential' || c === 'auth/wrong-password' || c === 'auth/user-not-found') return 'Wrong email or password.';
+  if(c === 'auth/invalid-email') return 'That email address is not valid.';
+  if(c === 'auth/too-many-requests') return 'Too many attempts. Wait a few minutes and try again.';
+  if(c === 'auth/network-request-failed' || /network/i.test(m)) return 'No internet connection. Sign-in needs internet the first time.';
+  if(c === 'auth/operation-not-allowed') return 'Email sign-in is not switched on in Firebase (Authentication → Sign-in method).';
+  return m || 'Could not sign in.';
+}
+function renderAcct(){
+  const b = $('acctBody'); if(!b) return;
+  if(!cloud){
+    b.innerHTML = `<p class="msg">Sync is not available right now because the Firebase library could not load. Connect to the internet and reopen the app. Your cases are safe on this phone.</p>`;
+    return;
+  }
+  if(!me){
+    const keep = [$('aEmail')?.value || '', $('aPass')?.value || ''];
+    b.innerHTML = `<p>Sign in to sync your cases and see the team list. Your cases stay on this phone either way. Sign-in needs internet the first time.</p>
+      <label class="f">Email<input id="aEmail" type="email" inputmode="email" autocomplete="username"></label>
+      <label class="f">Password<input id="aPass" type="password" autocomplete="current-password"></label>
+      <div class="msg" id="aMsg"></div>
+      <button class="btn primary" id="aIn">Sign in</button>
+      <button class="btn" id="aForgot">Forgot password</button>`;
+    $('aEmail').value = keep[0]; $('aPass').value = keep[1];
+    return;
+  }
+  const n = pendingCount(), s = statusInfo();
+  b.innerHTML = `<dl>
+      <div><dt>Signed in as</dt><dd>${esc(me.email)}</dd></div>
+      <div><dt>Status</dt><dd>${esc(s.t)}</dd></div>
+      <div><dt>Waiting to upload</dt><dd>${n} case${n === 1 ? '' : 's'}</dd></div>
+      <div><dt>Last sync</dt><dd>${sync.last ? new Date(sync.last).toLocaleString() : 'Not yet'}</dd></div>
+      ${sync.err ? `<div><dt>Problem</dt><dd>${esc(sync.err)}</dd></div>` : ''}
+      ${sync.teamErr ? `<div><dt>Team list</dt><dd>${esc(sync.teamErr)}</dd></div>` : ''}
+    </dl>
+    <label class="f">Your name (shown on updates)<input id="aName" value="${esc(myDisplayName)}" placeholder="${esc(nameOf(me.email))}" autocomplete="name"></label>
+    <button class="btn" id="aNameSave">Save name</button>
+    <button class="btn primary" id="aSync">Sync now</button>
+    <button class="btn danger" id="aOut">Sign out</button>
+    <p class="msg">Signing out keeps your cases on this phone.</p>`;
+}
+function openAcct(){ renderAcct(); $('acctSheet').hidden = false; $('acctSheet').scrollTop = 0; }
+$('acctBody').addEventListener('click', async e => {
+  const id = e.target.id; const msg = t => { const m = $('aMsg'); if(m){ m.textContent = t; m.className = 'msg bad'; } };
+  if(id === 'aIn'){
+    const email = $('aEmail').value.trim(), pw = $('aPass').value;
+    if(!email || !pw){ msg('Enter your email and password.'); return; }
+    $('aMsg').className = 'msg'; $('aMsg').textContent = 'Signing in…';
+    try{ await cloud.signIn(email, pw); }catch(err){ msg(authMsg(err)); }
+  }else if(id === 'aForgot'){
+    const email = $('aEmail').value.trim(); if(!email){ msg('Type your email first, then tap Forgot password.'); return; }
+    try{ await cloud.resetPassword(email); $('aMsg').className = 'msg'; $('aMsg').textContent = 'If that email is registered, a reset link was sent.'; }catch(err){ msg(authMsg(err)); }
+  }else if(id === 'aNameSave'){ myDisplayName = $('aName').value.trim(); await metaSet('name:' + me.uid, myDisplayName); toast('Name saved'); }
+  else if(id === 'aSync'){ await syncNow(true); renderAcct(); }
+  else if(id === 'aOut'){ if(confirm('Sign out? Your cases stay on this phone.')) await cloud.signOut(); }
+});
+$('acctBack').onclick = () => { $('acctSheet').hidden = true; };
+$('syncBar').onclick = openAcct;
+$('mAcct').onclick = openAcct;
+
 /* ---------- backup / restore / csv ---------- */
-const b2d = b => new Promise(r => { const f = new FileReader(); f.onload = () => r(f.result); f.readAsDataURL(b); });
-const d2b = d => fetch(d).then(r => r.blob());
 function download(blob, name){
   const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name;
   document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000);
 }
 async function backup(){
   const out = [];
-  for(const c of cases){ const {id, ...rest} = c; out.push({...rest, pre: await Promise.all((c.pre||[]).map(b2d)), post: await Promise.all((c.post||[]).map(b2d))}); }
-  download(new Blob([JSON.stringify({app:'operative-log', version:3, cases:out})], {type:'application/json'}), `operative-record-backup-${today()}.json`);
+  const enc = async arr => { const r = []; for(const e of arr) if(e.blob) r.push({iid:e.iid, data: await b2d(e.blob)}); return r; };
+  for(const c of cases.filter(x => !x.deleted)){
+    const {id, dirty, rev, syncedScope, remoteExists, delImgs, unseen, upd, remoteRev, ...rest} = c;
+    out.push({...rest, pre: await enc(c.pre), post: await enc(c.post)});
+  }
+  download(new Blob([JSON.stringify({app:'operative-log', version:4, cases:out})], {type:'application/json'}), `operative-record-backup-${today()}.json`);
   toast('Backup saved to Downloads');
 }
 async function restore(file){
   try{
     const data = JSON.parse(await file.text());
     if(data.app !== 'operative-log') throw 0;
+    const dec = async arr => { const r = []; for(const x of arr || []) r.push(imgEntry(await d2b(typeof x === 'string' ? x : x.data))); return r; };
     for(const c of data.cases){
-      await dbPut({...c, pre: await Promise.all((c.pre||[]).map(d2b)), post: await Promise.all((c.post||[]).map(d2b))});
+      const rec = {...c, pre: await dec(c.pre), post: await dec(c.post), cid: uuid(), scope: 'private', ownerUid: '', ownerEmail: '',
+        dirty: true, rev: Date.now(), syncedScope: null, remoteExists: false, delImgs: [], unseen: false, upd: null, remoteRev: 0};
+      delete rec.id; await dbPut(rec);
     }
-    await refresh(); toast(`Restored ${data.cases.length} cases`);
+    await refresh(); toast(`Restored ${data.cases.length} cases`); scheduleSync();
   }catch{ toast('That file is not an Operative record backup'); }
 }
 function csv(){
   const q = v => `"${String(v ?? '').replace(/"/g, '""')}"`;
   const label = Object.fromEntries(SECTIONS), order = SECTIONS.map(x => x[0]);
-  const rows = [['Section','Date of operation','Name','Age','Contact number','Priority','Past history','Diagnosis','Procedure','Operated','Operative notes','Post-operative follow up','Complications','Discharged','Pre-op images','Post-op images'].map(q).join(',')];
-  [...cases].sort((a,b) => order.indexOf(sectionOf(a)) - order.indexOf(sectionOf(b)) || byKey(a,b)).forEach(c =>
-    rows.push([label[sectionOf(c)], isPlanned(c) ? c.date : 'Not planned', c.name, c.age, c.contact, PR_LABEL[prioOf(c)], c.history, c.diagnosis, c.procedure,
+  const rows = [['Section','List','Date of operation','Name','Age','Contact number','Priority','Past history','Diagnosis','Procedure','Consultant','Operated','Operative notes','Post-operative follow up','Complications','Discharged','Pre-op images','Post-op images'].map(q).join(',')];
+  cases.filter(c => tab === 'team' ? isTeamCase(c) : isMine(c))
+    .sort((a, b) => order.indexOf(sectionOf(a)) - order.indexOf(sectionOf(b)) || byKey(a, b)).forEach(c =>
+    rows.push([label[sectionOf(c)], tab === 'team' ? 'Team list' : 'My cases', isPlanned(c) ? c.date : 'Not planned', c.name, c.age, c.contact, PR_LABEL[prioOf(c)], c.history, c.diagnosis, c.procedure, consOf(c),
       isOperated(c) ? 'Yes' : 'No', c.opNotes, c.followUp, isComp(c) ? (c.compText || 'Yes') : '', isDischarged(c) ? 'Yes' : 'No',
       c.pre?.length||0, isOperated(c) ? (c.post?.length||0) : 0].map(q).join(',')));
   download(new Blob(['\ufeff' + rows.join('\n')], {type:'text/csv'}), `operative-list-${today()}.csv`);
@@ -520,12 +952,15 @@ function csv(){
 
 /* ---------- wiring ---------- */
 $('notesSlot').innerHTML = NOTES_HTML;
+$('fCons').innerHTML = CONSULTANTS.map(n => `<option>${esc(n)}</option>`).join('');
 $('search').addEventListener('input', renderList);
 $('list').addEventListener('click', e => {
-  const sec = e.target.closest('.sec');
-  if(sec){ const k = sec.dataset.sec; collapsed.has(k) ? collapsed.delete(k) : collapsed.add(k); renderList(); return; }
+  if(e.target.id === 'goSignin'){ openAcct(); return; }
   const b = e.target.closest('.case'); if(b) showDetail(+b.dataset.id);
 });
+$('cats').addEventListener('click', e => { const t = e.target.closest('.ctab'); if(t){ cat = t.dataset.cat; renderList(); } });
+$('tabMine').onclick = () => { tab = 'mine'; renderList(); };
+$('tabTeam').onclick = () => { tab = 'team'; renderList(); };
 $('newBtn').onclick = () => openForm(null);
 $('cancelBtn').onclick = closeForm;
 $('saveBtn').onclick = saveCase;
@@ -540,15 +975,22 @@ $('restoreFile').onchange = e => { if(e.target.files[0]) restore(e.target.files[
 (async () => {
   db = await openDB();
   navigator.storage?.persist?.();
+  await migrate();
+  sync.last = (await metaGet('lastSync')) || 0;
   await refresh();
   if('serviceWorker' in navigator){
     const hadController = !!navigator.serviceWorker.controller;
     navigator.serviceWorker.register('sw.js').catch(() => {});
-    // when a new version takes over, reload once so the new screen appears
-    navigator.serviceWorker.addEventListener('controllerchange', () => {
-      if(hadController && $('formSheet').hidden) location.reload();
+    navigator.serviceWorker.addEventListener('controllerchange', () => {   // new version took over: reload once
+      if(hadController && $('formSheet').hidden && $('detailSheet').hidden) location.reload();
     });
   }
+  try{ cloud = window.__cloudMock || await makeFirebaseCloud(); }catch(e){ cloud = null; console.warn('Firebase not loaded', e); }
+  renderSyncBar();
+  if(cloud) cloud.onAuth(onAuthChange);
+  setInterval(() => { if(document.visibilityState === 'visible') syncNow(); }, 60000);
+  window.addEventListener('online', () => syncNow());
+  document.addEventListener('visibilitychange', () => { if(document.visibilityState === 'visible') syncNow(); });
 })();
 </script>
 </body>

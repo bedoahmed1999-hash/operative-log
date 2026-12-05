@@ -1,5 +1,5 @@
 // Version bump forces phones to refresh the saved copy of the app.
-const CACHE = 'operative-record-v3';
+const CACHE = 'operative-record-v4';
 const FILES = ['./', './index.html', './manifest.json', './icon-192.png', './icon-512.png'];
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES)));
@@ -12,14 +12,18 @@ self.addEventListener('activate', e => {
       .then(() => self.clients.claim())
   );
 });
-// Network first: updates show as soon as you are online; cached copy is used offline.
+// Network first: updates show as soon as you are online; the saved copy is used offline.
+// Only this app's own files and the Firebase code libraries are saved. Server data is never cached.
 self.addEventListener('fetch', e => {
   if (e.request.method !== 'GET') return;
+  const url = new URL(e.request.url);
+  const mine = url.origin === self.location.origin;
+  const lib = url.hostname === 'www.gstatic.com' && url.pathname.startsWith('/firebasejs/');
+  if (!mine && !lib) return;
   e.respondWith(
     fetch(e.request)
       .then(res => {
-        const copy = res.clone();
-        caches.open(CACHE).then(c => c.put(e.request, copy));
+        if (res.ok) { const copy = res.clone(); caches.open(CACHE).then(c => c.put(e.request, copy)); }
         return res;
       })
       .catch(() => caches.match(e.request))
