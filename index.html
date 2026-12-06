@@ -30,7 +30,7 @@
 
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.4 Roboto,system-ui,sans-serif}
-button,input,textarea{font:inherit;color:inherit}
+button,input,textarea,select{font:inherit;color:inherit}
 :focus-visible{outline:3px solid var(--accent);outline-offset:2px}
 [hidden]{display:none!important}
 
@@ -40,28 +40,28 @@ header.top{position:sticky;top:0;z-index:5;background:var(--banner);color:#fff;
 .top-row{display:flex;align-items:center;justify-content:space-between;gap:12px}
 .top-row > div:first-child{min-width:0}
 h1{margin:0;font-size:1.4rem;font-weight:800;letter-spacing:.01em}
-.count{color:rgba(255,255,255,.7);font-size:.88rem}
 .linkbtn{background:none;border:0;color:#8fe3ee;font-weight:700;padding:8px 0 8px 12px;cursor:pointer}
 .sync{display:block;background:none;border:0;padding:2px 0 0;color:rgba(255,255,255,.78);font-size:.76rem;text-align:left;cursor:pointer}
 .sync::before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:6px;background:var(--dot,#9aa7b0)}
 .sync.ok{--dot:#62d47e}.sync.busy{--dot:#ffad4d}.sync.err{--dot:#ff7b72}.sync.off{--dot:#9aa7b0}
-.tabs{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:8px}
-.tab{padding:7px 6px;font-size:.88rem;border-radius:10px;border:1px solid rgba(255,255,255,.3);background:transparent;color:#fff;font-weight:700;cursor:pointer}
-.tab[aria-selected=true]{background:#fff;color:#0d2530}
+.filters{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:8px}
+.filters.one{grid-template-columns:1fr}
+.filters select{width:100%;padding:8px 10px;border-radius:10px;border:1px solid rgba(255,255,255,.3);background:rgba(255,255,255,.12);color:#fff;font-weight:700;font-size:.86rem;min-width:0}
+.filters select option,.filters select optgroup{color:#11202a;background:#fff}
 .cats{display:grid;grid-template-columns:repeat(4,1fr);gap:5px;margin-top:9px}
 .ctab{position:relative;padding:6px 2px 5px;border-radius:10px;border:1px solid rgba(255,255,255,.3);background:transparent;color:#fff;font-weight:700;font-size:.74rem;line-height:1.15;cursor:pointer;text-align:center;min-width:0}
 .ctab small{display:block;font-size:.95rem;font-weight:800;margin-top:1px}
 .ctab[aria-selected=true]{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
 .bd{display:inline-flex;align-items:center;justify-content:center;min-width:19px;height:19px;padding:0 5px;border-radius:999px;background:#1e88e5;color:#fff;font-size:.7rem;font-weight:800;line-height:1;box-shadow:0 0 0 2px var(--banner)}
 .ctab .bd{position:absolute;top:-8px;right:-3px}
-.tab .bd{margin-left:6px;vertical-align:middle}
+.linkbtn .bd{margin-left:6px;vertical-align:middle}
 .upd{grid-column:1 / -1;display:flex;align-items:center;gap:8px;background:#1e88e5;color:#fff;border-radius:8px;padding:6px 10px;font-size:.8rem;font-weight:700}
 .upd::before{content:"";width:8px;height:8px;border-radius:50%;background:#fff;flex:none}
 .search{margin-top:9px;width:100%;padding:9px 14px;border:1px solid rgba(255,255,255,.28);border-radius:10px;
   background:rgba(255,255,255,.12);color:#fff}
 .search::placeholder{color:rgba(255,255,255,.68)}
 .menu{position:absolute;right:12px;top:calc(max(12px,env(safe-area-inset-top)) + 40px);background:var(--surface);color:var(--ink);
-  border:1px solid var(--line);border-radius:12px;box-shadow:0 8px 28px rgba(0,0,0,.28);min-width:210px;overflow:hidden;z-index:8}
+  border:1px solid var(--line);border-radius:12px;box-shadow:0 8px 28px rgba(0,0,0,.28);min-width:220px;overflow:hidden;z-index:8}
 .menu button{display:block;width:100%;text-align:left;background:none;border:0;padding:14px 16px;cursor:pointer}
 .menu button+button{border-top:1px solid var(--line)}
 
@@ -102,7 +102,7 @@ main{padding:0 0 110px}
 /* sheets */
 .sheet{position:fixed;inset:0;z-index:20;background:var(--bg);overflow-y:auto;overscroll-behavior:contain}
 #formSheet{z-index:30}
-#acctSheet{z-index:35}
+#acctSheet,#adminSheet{z-index:35}
 .sheet-bar{position:sticky;top:0;z-index:2;background:var(--surface);border-bottom:1px solid var(--line);
   display:flex;align-items:center;justify-content:space-between;padding:max(10px,env(safe-area-inset-top)) 12px 10px}
 .sheet-bar h2{margin:0;font-size:1.1rem}
@@ -117,6 +117,7 @@ label.f select:disabled{opacity:.85;color:var(--ink)}
 .row{display:grid;grid-template-columns:1fr 1.4fr;gap:12px}
 .msg{color:var(--muted);font-size:.92rem;min-height:1.2em}
 .msg.bad{color:var(--danger)}
+.pad{padding:16px}
 
 fieldset.prio{border:0;padding:0;margin:0}
 fieldset.prio legend{font-weight:600;font-size:.92rem;padding:0;margin-bottom:6px}
@@ -132,7 +133,9 @@ fieldset.prio legend{font-weight:600;font-size:.92rem;padding:0;margin-bottom:6p
 .chk{display:flex;align-items:center;gap:12px;font-weight:700;cursor:pointer;min-height:36px}
 .chk input{width:24px;height:24px;accent-color:var(--accent);margin:0}
 .chk input:disabled + span{opacity:.65}
-.hint{font-weight:400;color:var(--muted);font-size:.82rem;margin:-6px 0 0 36px}
+.chk.sm{min-height:30px;font-weight:600;font-size:.92rem}
+.chk.sm input{width:20px;height:20px}
+.hint{font-weight:400;color:var(--muted);font-size:.82rem}
 .opblock{display:grid;gap:16px}
 
 .imgs h3{margin:0 0 8px;font-size:.92rem}
@@ -159,6 +162,15 @@ dd a{color:var(--accent);font-weight:600}
 .detail .notes{margin:0}
 .detail .upd{border-radius:10px;padding:9px 12px;font-size:.9rem}
 
+/* manager screen */
+.ucard{background:var(--surface);border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.ucard summary{padding:12px 14px;cursor:pointer;list-style:none}
+.ucard summary::-webkit-details-marker{display:none}
+.ucard .muted{color:var(--muted);font-size:.85rem}
+.ubody{padding:0 14px 14px;display:grid;gap:12px}
+.ghead{font-weight:700;font-size:.88rem;margin-bottom:4px}
+.gteam{font-size:.8rem;color:var(--muted);margin:8px 0 2px}
+
 /* viewer */
 .viewer{position:fixed;inset:0;z-index:40;background:var(--film);overflow:auto;display:flex;align-items:flex-start}
 .viewer img{width:100%;max-width:none;margin:auto 0;display:block}
@@ -173,16 +185,17 @@ dd a{color:var(--accent);font-weight:600}
 <header class="top">
   <div class="top-row">
     <div><h1>Operative record</h1><button class="sync off" id="syncBar">Starting…</button></div>
-    <div><button class="linkbtn" id="moreBtn" aria-haspopup="true" aria-expanded="false">More</button></div>
+    <div><button class="linkbtn" id="moreBtn" aria-haspopup="true" aria-expanded="false">More<span class="bd" id="moreBd" hidden></span></button></div>
   </div>
-  <div class="tabs" role="tablist" aria-label="List">
-    <button class="tab" id="tabMine" role="tab" aria-selected="true">My cases</button>
-    <button class="tab" id="tabTeam" role="tab" aria-selected="false">Team list</button>
+  <div class="filters" id="filters" hidden>
+    <select id="selTeam" aria-label="Team"></select>
+    <select id="selCons" aria-label="Consultant"></select>
   </div>
   <div class="cats" id="cats" role="tablist" aria-label="Category"></div>
   <input class="search" id="search" type="search" placeholder="Search name, diagnosis, procedure, phone" aria-label="Search cases">
   <div class="menu" id="menu" hidden>
     <button id="mAcct">Account &amp; sync</button>
+    <button id="mAdmin" hidden>Manage team</button>
     <button id="mBackup">Back up all data</button>
     <button id="mRestore">Restore from backup</button>
     <button id="mCsv">Export list as CSV</button>
@@ -210,8 +223,13 @@ dd a{color:var(--accent);font-weight:600}
     <label class="f">Past history<textarea id="fHx" rows="3"></textarea></label>
     <label class="f">Diagnosis<input id="fDx" list="dxList" autocomplete="off"></label>
     <label class="f">Procedure<input id="fProc" list="procList" autocomplete="off"></label>
-    <label class="f">Consultant<select id="fCons" disabled></select></label>
     <datalist id="dxList"></datalist><datalist id="procList"></datalist>
+
+    <div class="plan">
+      <label class="f">Team<select id="fTeam"></select></label>
+      <label class="f">Consultant<select id="fCons"></select></label>
+      <div class="hint" id="teamHint"></div>
+    </div>
 
     <fieldset class="prio">
       <legend>Priority</legend>
@@ -221,11 +239,6 @@ dd a{color:var(--accent);font-weight:600}
         <label class="pr-opt p-low"><input type="radio" name="prio" value="low"><span>Low priority</span></label>
       </div>
     </fieldset>
-
-    <div class="plan" id="shareWrap" hidden>
-      <label class="chk"><input type="checkbox" id="fShare"><span>Share with team</span></label>
-      <div class="hint">Shared cases appear in the Team list. Everyone on the team can see and edit them.</div>
-    </div>
 
     <div class="plan">
       <label class="chk"><input type="checkbox" id="fPlanned"><span>Planned</span></label>
@@ -243,7 +256,10 @@ dd a{color:var(--accent);font-weight:600}
         <label class="chk"><input type="checkbox" id="fComp"><span>Complications</span></label>
         <label class="f" id="compWrap" hidden>Complications that happened<textarea id="fCompText" rows="3"></textarea></label>
       </div>
-      <div class="plan"><label class="chk"><input type="checkbox" id="fDis"><span>Complications resolved / Discharged</span></label></div>
+      <div class="plan">
+        <label class="chk"><input type="checkbox" id="fDis"><span>Complications resolved / Discharged</span></label>
+        <div class="hint" id="disHint" hidden>Only the consultant or the manager can discharge a case.</div>
+      </div>
     </div>
     <input type="file" id="preFile" accept="image/*" multiple hidden>
     <input type="file" id="postFile" accept="image/*" multiple hidden>
@@ -270,6 +286,16 @@ dd a{color:var(--accent);font-weight:600}
   <div class="form" id="acctBody"></div>
 </section>
 
+<!-- manager sheet -->
+<section class="sheet" id="adminSheet" hidden aria-label="Manage team">
+  <div class="sheet-bar">
+    <button class="btn" id="adminBack">Back</button>
+    <h2>Manage team</h2>
+    <button class="btn" id="adminRefresh">Refresh</button>
+  </div>
+  <div class="form" id="adminBody"></div>
+</section>
+
 <div class="viewer" id="viewer" hidden>
   <button class="close" id="viewerClose">Close</button>
   <img id="viewerImg" alt="Imaging">
@@ -290,12 +316,20 @@ const FIREBASE_CONFIG = {
   appId: "1:97287120763:web:7e7a460618321c7b3b3fde"
 };
 const FB_VER = '10.14.1';
+const MANAGER_EMAIL = 'bedoahmed1999@gmail.com';     // the manager; must match the email in the Firestore rules
+const TEAMS = [
+  {id:'spine', name:'Spine team', consultants:[{id:'mostafa-kandeel', name:'Dr Mostafa Kandeel'}, {id:'awad', name:'Dr Awad'}]},
+  {id:'arthroscopy', name:'Arthroscopic team', consultants:[{id:'to-be-added', name:'Consultant (to be added)'}]},
+  {id:'trauma', name:'Trauma team', consultants:[{id:'ramy', name:'Dr Ramy'}, {id:'nael', name:'Dr Nael'}, {id:'tarek', name:'Dr Tarek'}]}
+];
+const ROLES = {manager:'Manager', consultant:'Consultant', fellow:'Fellow / specialist', member:'Member'};
 
 /* ---------- local storage (IndexedDB, on this device) ---------- */
 const STORE = 'cases', META = 'meta';
 let db, cases = [], form = {id:null, pre:[], post:[], removed:[]};
 const formUrls = [], detailUrls = [];
-let cloud = null, me = null, tab = 'mine', cat = 'unplanned', myDisplayName = '';
+let cloud = null, me = null, profile = null, adminUsers = null;
+let cat = 'unplanned', viewTeam = 'all', viewCons = 'all', myDisplayName = '', acctMode = 'in', acctForm = false;
 const sync = {busy:false, last:0, err:'', teamErr:''};
 
 function openDB(){
@@ -338,13 +372,26 @@ function freePool(pool){ pool.forEach(u => URL.revokeObjectURL(u)); pool.length 
 const uuid = () => (crypto.randomUUID ? crypto.randomUUID() : 'id-' + Date.now().toString(36) + Math.random().toString(36).slice(2, 12));
 const imgEntry = blob => ({iid: uuid(), blob, up: false});
 const nameOf = e => (e || '').split('@')[0] || 'team member';
-const CONSULTANTS = ['Dr Mostafa Kandeel'];          // the Consultant box is locked on the first name for now
-const DEFAULT_CONSULTANT = CONSULTANTS[0];
-const consOf = c => c.consultant || DEFAULT_CONSULTANT;
 const myName = () => myDisplayName || nameOf(me?.email);
 
+/* teams, consultants and what this person may see */
+const teamOf = id => TEAMS.find(t => t.id === id);
+const consName = (team, cons) => teamOf(team)?.consultants.find(k => k.id === cons)?.name || cons;
+const teamShort = id => (teamOf(id)?.name || id).replace(/ team$/i, '');
+const ALL_PATHS = TEAMS.flatMap(t => t.consultants.map(k => `${t.id}/${k.id}`));
+const pathOf = c => c.team && c.consultant ? `${c.team}/${c.consultant}` : '';
+const isMgr = () => !!me && profile?.role === 'manager';
+const allowedPath = path => !!me && !!profile && (isMgr() || profile.teams.includes(path.split('/')[0]) || profile.consultants.includes(path));
+const allowedPaths = () => ALL_PATHS.filter(allowedPath);
+const canFullPath = path => !!me && !!profile && (isMgr() || (profile.role === 'consultant' && profile.consultants.includes(path)));
+const canFullCase = c => !pathOf(c) || canFullPath(pathOf(c));
+const teamsForMe = () => TEAMS.filter(t => t.consultants.some(k => allowedPath(`${t.id}/${k.id}`)));
+const visible = c => !c.deleted && (!pathOf(c) || (!!me && me.verified && allowedPath(pathOf(c))));
+const inView = c => visible(c)
+  && (viewTeam === 'all' || (viewTeam === 'local' ? !pathOf(c) : c.team === viewTeam))
+  && (viewCons === 'all' || pathOf(c) === viewCons);
+
 const PR_LABEL = {highest:'Highest priority', high:'High priority', low:'Low priority'};
-const PR_RANK = {highest:0, high:1, low:2};
 const prioOf = c => PR_LABEL[c.priority] ? c.priority : 'low';
 const isPlanned = c => c.planned !== false && !!c.date;
 const isOperated = c => c.operated === true || (c.operated === undefined && (c.post?.length || 0) > 0);
@@ -355,8 +402,6 @@ const sectionOf = c => isDischarged(c) ? 'discharged' : isComp(c) ? 'complicated
 const added = c => c.created || c.id || 0;
 const sortKey = c => isPlanned(c) ? parts(c.date).getTime() : added(c);
 const byKey = (a, b) => sortKey(a) - sortKey(b) || added(a) - added(b) || (a.id || 0) - (b.id || 0);
-const isMine = c => !c.deleted && c.scope !== 'team' && (!me || !c.ownerUid || c.ownerUid === me.uid);
-const isTeamCase = c => !c.deleted && c.scope === 'team';
 const PHONE_SVG = '<svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6.6 10.8a15.1 15.1 0 006.6 6.6l2.2-2.2a1 1 0 011-.25 11.4 11.4 0 003.6.6 1 1 0 011 1V20a1 1 0 01-1 1A17 17 0 013 4a1 1 0 011-1h3.5a1 1 0 011 1c0 1.25.2 2.45.6 3.6a1 1 0 01-.25 1z"/></svg>';
 
 const NOTES_HTML = `<details class="notes" open>
@@ -400,16 +445,20 @@ async function migrate(){
   for(const c of await dbAll()){
     let ch = false;
     if(!c.cid){ c.cid = uuid(); ch = true; }
-    if(!c.scope){ c.scope = 'private'; ch = true; }
     for(const k of ['pre','post']){
       if(!Array.isArray(c[k])){ c[k] = []; ch = true; }
       if(c[k].some(x => x instanceof Blob)){ c[k] = c[k].map(x => x instanceof Blob ? imgEntry(x) : x); ch = true; }
     }
-    if(ch){
-      c.dirty = true; c.rev = c.rev || c.updated || c.created || Date.now();
-      c.ownerUid = c.ownerUid || ''; c.delImgs = c.delImgs || [];
-      await dbPut(c);
+    if(c.team === undefined){                       // saved by a version before teams existed
+      const synced = !!(c.remoteExists || c.syncedScope);
+      c.team = synced ? 'spine' : ''; c.consultant = synced ? 'mostafa-kandeel' : '';   // earlier synced cases all belonged to Dr Mostafa
+      c.syncedPath = null; c.remoteExists = false; c.remoteRev = 0; c.dirty = synced;
+      delete c.scope; delete c.syncedScope;
+      if(synced){ for(const k of ['pre','post']) c[k] = c[k].filter(e => e.blob).map(e => imgEntry(e.blob)); }   // new image ids, uploaded under the new rules
+      c.delImgs = []; c.unseen = false; c.upd = null; c.ownerUid = c.ownerUid || '';
+      ch = true;
     }
+    if(ch) await dbPut(c);
   }
 }
 
@@ -425,22 +474,31 @@ async function makeFirebaseCloud(){
   const auth = authM.getAuth(app);
   const fdb = fsM.getFirestore(app);
   const T = (p, ms = 25000) => Promise.race([p, new Promise((_, rej) => setTimeout(() => rej(Object.assign(new Error('timeout'), {code:'timeout'})), ms))]);
-  const caseCol = (scope, uid) => scope === 'team' ? fsM.collection(fdb, 'sharedCases') : fsM.collection(fdb, 'users', uid, 'cases');
+  const col = path => { const [t, k] = path.split('/'); return fsM.collection(fdb, 'teams', t, 'consultants', k, 'cases'); };
+  const usr = u => u ? {uid:u.uid, email:(u.email || '').toLowerCase(), verified:u.emailVerified === true} : null;
   const adapter = {
     user: null,
-    onAuth(cb){ return authM.onAuthStateChanged(auth, u => { adapter.user = u ? {uid:u.uid, email:(u.email || '').toLowerCase()} : null; cb(adapter.user); }); },
-    signIn: (email, pw) => authM.signInWithEmailAndPassword(auth, email, pw),
+    onAuth(cb){ return authM.onAuthStateChanged(auth, u => { adapter.user = usr(u); cb(adapter.user); }); },
+    async signIn(email, pw){ const r = await authM.signInWithEmailAndPassword(auth, email, pw); return usr(r.user); },
+    async signUp(email, pw){ const r = await authM.createUserWithEmailAndPassword(auth, email, pw); return usr(r.user); },
+    sendVerification: () => authM.sendEmailVerification(auth.currentUser),
+    async reloadUser(){ await auth.currentUser.reload(); await auth.currentUser.getIdToken(true); adapter.user = usr(auth.currentUser); return adapter.user; },
     signOut: () => authM.signOut(auth),
     resetPassword: email => authM.sendPasswordResetEmail(auth, email),
-    async listCases(scope, uid, sinceMs){
-      const q = fsM.query(caseCol(scope, uid), fsM.where('updatedAt', '>=', fsM.Timestamp.fromMillis(sinceMs)), fsM.orderBy('updatedAt'));
+    async getProfile(uid){ const s = await T(fsM.getDocFromServer(fsM.doc(fdb, 'users', uid))); return s.exists() ? s.data() : null; },
+    createProfile: (uid, d) => T(fsM.setDoc(fsM.doc(fdb, 'users', uid), {...d, createdAt: fsM.serverTimestamp()})),
+    updateProfile: (uid, patch) => T(fsM.updateDoc(fsM.doc(fdb, 'users', uid), patch)),
+    async listUsers(){ const s = await T(fsM.getDocsFromServer(fsM.collection(fdb, 'users'))); return s.docs.map(d => { const {createdAt, ...x} = d.data(); return {...x, uid:d.id}; }); },
+    setUserAccess: (uid, a) => T(fsM.updateDoc(fsM.doc(fdb, 'users', uid), {role:a.role, teams:a.teams, consultants:a.consultants})),
+    async listCases(path, sinceMs){
+      const q = fsM.query(col(path), fsM.where('updatedAt', '>=', fsM.Timestamp.fromMillis(sinceMs)), fsM.orderBy('updatedAt'));
       const snap = await T(fsM.getDocsFromServer(q));
       return snap.docs.map(d => { const x = d.data(); return {...x, cid:d.id, updatedAt: x.updatedAt?.toMillis?.() ?? 0}; });
     },
-    putCase: (scope, uid, cid, data) => T(fsM.setDoc(fsM.doc(caseCol(scope, uid), cid), {...data, updatedAt: fsM.serverTimestamp()})),
+    putCase: (path, cid, data) => T(fsM.setDoc(fsM.doc(col(path), cid), {...data, updatedAt: fsM.serverTimestamp()})),
     putImage: (iid, data) => T(fsM.setDoc(fsM.doc(fdb, 'images', iid), {...data, updatedAt: fsM.serverTimestamp()}), 90000),
     async getImage(iid){ const s = await T(fsM.getDocFromServer(fsM.doc(fdb, 'images', iid)), 90000); return s.exists() ? s.data() : null; },
-    setImageShared: (iid, shared) => T(fsM.updateDoc(fsM.doc(fdb, 'images', iid), {shared})),
+    setImageLocation: (iid, team, cons) => T(fsM.updateDoc(fsM.doc(fdb, 'images', iid), {team, cons})),
     deleteImage: iid => T(fsM.deleteDoc(fsM.doc(fdb, 'images', iid)))
   };
   return adapter;
@@ -453,7 +511,8 @@ async function makeFirebaseCloud(){
 const caseData = c => {
   const s = v => v ?? '';
   return {
-    name:s(c.name), age:s(c.age), contact:s(c.contact), history:s(c.history), diagnosis:s(c.diagnosis), procedure:s(c.procedure), consultant:consOf(c),
+    name:s(c.name), age:s(c.age), contact:s(c.contact), history:s(c.history), diagnosis:s(c.diagnosis), procedure:s(c.procedure),
+    team:c.team, consultant:c.consultant,
     priority:prioOf(c), planned:isPlanned(c), date:s(c.date),
     operated:isOperated(c), opNotes:s(c.opNotes), followUp:s(c.followUp),
     complications:c.complications === true, compText:s(c.compText), discharged:c.discharged === true,
@@ -466,34 +525,34 @@ function mergeImgs(localArr, iids){
   const m = new Map((localArr || []).map(e => [e.iid, e]));
   return iids.map(id => m.get(id) || {iid:id, blob:null, up:true});
 }
-function fromRemote(scope, d, local){
+function fromRemote(path, d, local){
+  const [team, cons] = path.split('/');
   const r = {
-    ...(local || {}), cid:d.cid, scope,
+    ...(local || {}), cid:d.cid, team, consultant:cons,
     name:d.name || '', age:d.age ?? '', contact:d.contact || '', history:d.history || '', diagnosis:d.diagnosis || '', procedure:d.procedure || '',
-    consultant:d.consultant || DEFAULT_CONSULTANT,
     priority:d.priority || 'low', planned:d.planned !== false && !!d.date, date:d.date || '',
     operated:d.operated === true, opNotes:d.opNotes || '', followUp:d.followUp || '',
     complications:d.complications === true, compText:d.compText || '', discharged:d.discharged === true,
     created:d.created || Date.now(), ownerUid:d.ownerUid || '', ownerEmail:d.ownerEmail || '', ownerName:d.ownerName || '',
     editedBy:d.editedBy || '', editedByName:d.editedByName || '',
-    rev:d.updatedAt, remoteRev:d.updatedAt, dirty:false, deleted:false, syncedScope:scope, remoteExists:true, delImgs:[],
+    rev:d.updatedAt, remoteRev:d.updatedAt, dirty:false, deleted:false, syncedPath:path, remoteExists:true, delImgs:[],
     pre:mergeImgs(local?.pre, d.pre || []), post:mergeImgs(local?.post, d.post || [])
   };
   if(local?.id !== undefined) r.id = local.id; else delete r.id;
   return r;
 }
 // returns {case, by} when someone else changed this case (used for the blue badges and the pop-up)
-async function applyRemote(scope, d, byCid, quiet){
+async function applyRemote(path, d, byCid, quiet){
   const local = byCid.get(d.cid);
   if(d.deleted){
-    if(local && local.scope === scope && !local.dirty){ await dbDel(local.id); byCid.delete(d.cid); }
+    if(local && !local.dirty && (local.syncedPath === path || pathOf(local) === path)){ await dbDel(local.id); byCid.delete(d.cid); }
     return null;
   }
   if(local && local.dirty) return null;                  // your unsent edits win until they are uploaded
-  const rec = fromRemote(scope, d, local);
+  const rec = fromRemote(path, d, local);
   const newer = !local || d.updatedAt > (local.remoteRev || 0);
   let note = null;
-  if(newer && !quiet && scope === 'team' && d.editedBy && d.editedBy !== me.email){
+  if(newer && !quiet && d.editedBy && d.editedBy !== me.email){
     rec.unseen = true;
     rec.upd = {by: d.editedByName || nameOf(d.editedBy), at: d.updatedAt, isNew: !local};
     note = {case: rec.name, by: rec.upd.by};
@@ -504,34 +563,35 @@ async function applyRemote(scope, d, byCid, quiet){
 async function pushCase(c0){
   let c = await dbGet(c0.id);
   if(!c || !c.dirty) return;
-  const startRev = c.rev, shared = c.scope === 'team';
+  const path = pathOf(c), [team, cons] = path.split('/');
+  const startRev = c.rev;
   if(c.deleted){
-    await cloud.putCase(c.syncedScope || c.scope, me.uid, c.cid, {deleted:true, ownerUid:c.ownerUid || me.uid, editedBy:me.email});
+    if(c.syncedPath) await cloud.putCase(c.syncedPath, c.cid, {deleted:true, ownerUid:c.ownerUid || me.uid, editedBy:me.email});
     for(const e of [...c.pre, ...c.post]) if(e.up){ try{ await cloud.deleteImage(e.iid); }catch{} }
     await dbDel(c.id); return;
   }
   for(const k of ['pre','post']) for(const e of c[k]) if(e.blob && !e.up){
-    await cloud.putImage(e.iid, {cid:c.cid, kind:k, ownerUid:me.uid, shared, data: await cloudCopy(e.blob)});
+    await cloud.putImage(e.iid, {cid:c.cid, team, cons, ownerUid:me.uid, data: await cloudCopy(e.blob)});
     e.up = true;
   }
-  const moved = c.syncedScope && c.syncedScope !== c.scope;
-  if(moved) for(const e of [...c.pre, ...c.post]) if(e.up){ try{ await cloud.setImageShared(e.iid, shared); }catch{} }
-  await cloud.putCase(c.scope, me.uid, c.cid, caseData(c));
-  if(moved) await cloud.putCase(c.syncedScope, me.uid, c.cid, {deleted:true, ownerUid:c.ownerUid || me.uid, editedBy:me.email});
+  const moved = c.syncedPath && c.syncedPath !== path;
+  if(moved) for(const e of [...c.pre, ...c.post]) if(e.up){ try{ await cloud.setImageLocation(e.iid, team, cons); }catch{} }
+  await cloud.putCase(path, c.cid, caseData(c));
+  if(moved) await cloud.putCase(c.syncedPath, c.cid, {deleted:true, ownerUid:c.ownerUid || me.uid, editedBy:me.email});
   for(const iid of c.delImgs || []){ try{ await cloud.deleteImage(iid); }catch{} }
   const fresh = await dbGet(c.id); if(!fresh) return;
   const up = new Set([...c.pre, ...c.post].filter(e => e.up).map(e => e.iid));
   for(const k of ['pre','post']) for(const e of fresh[k]) if(up.has(e.iid)) e.up = true;
-  fresh.syncedScope = c.scope; fresh.remoteExists = true;
+  fresh.syncedPath = path; fresh.remoteExists = true;
   if(fresh.rev === startRev){ fresh.dirty = false; fresh.delImgs = []; }
   await dbPut(fresh);
 }
 async function fetchMissingImages(){
   for(const c of await dbAll()){
-    if(c.deleted) continue;
+    if(c.deleted || !pathOf(c) || !allowedPath(pathOf(c))) continue;
     for(const e of [...c.pre, ...c.post]) if(!e.blob){
       let r = null;
-      try{ r = await cloud.getImage(e.iid); }catch(err){ if(err.code === 'permission-denied' || err.code === 'not-found') continue; throw err; }
+      try{ r = await cloud.getImage(e.iid); }catch(err){ if((err.code || '').includes('permission') || err.code === 'not-found') continue; throw err; }
       if(!r || !r.data) continue;
       const blob = await d2b(r.data);
       const fresh = await dbGet(c.id); if(!fresh) continue;
@@ -542,7 +602,7 @@ async function fetchMissingImages(){
 }
 function errMsg(e){
   const code = e?.code || '', m = e?.message || '';
-  if(code.includes('permission')) return 'Not allowed. Your email may be missing from the access rules.';
+  if(code.includes('permission')) return 'Not allowed. The new access rules may not be published yet, or your account is not set up.';
   if(code === 'unavailable' || code === 'timeout' || /network|offline|fetch/i.test(m)) return 'Could not reach the server. It will retry.';
   if(code.includes('resource-exhausted')) return 'Free daily limit reached. It will retry later.';
   if(code === 'too-large') return 'An image is too large to sync.';
@@ -550,28 +610,55 @@ function errMsg(e){
 }
 let syncTimer = null;
 function scheduleSync(){ clearTimeout(syncTimer); syncTimer = setTimeout(() => syncNow(), 900); }
-const pendingCount = () => cases.filter(c => c.dirty && (c.scope === 'team' || !me || !c.ownerUid || c.ownerUid === me.uid)).length;
+const pendingCount = () => cases.filter(c => c.dirty && pathOf(c) && (!me || allowedPath(pathOf(c)))).length;
+
+async function loadProfile(){
+  let p = await cloud.getProfile(me.uid);
+  if(!p){
+    p = {email: me.email, name: myName(), role: me.email === MANAGER_EMAIL ? 'manager' : 'member', teams: [], consultants: []};
+    await cloud.createProfile(me.uid, p);
+  }
+  const next = {role: p.role || 'member', teams: p.teams || [], consultants: p.consultants || [], name: p.name || ''};
+  const key = x => JSON.stringify(x && {r:x.role, t:x.teams, c:x.consultants});
+  const changed = profile && key(profile) !== key(next);
+  profile = next;
+  await metaSet('profile:' + me.uid, profile);
+  for(const c of await dbAll()){                            // a person who lost access no longer keeps those cases on the phone
+    if(pathOf(c) && !c.dirty && c.remoteExists && !allowedPath(pathOf(c))) await dbDel(c.id);
+  }
+  if(changed) toast('Your access was updated by the manager', 5000);
+}
+async function loadAdminUsers(){
+  adminUsers = await cloud.listUsers();
+  updateMoreBadge();
+}
+const pendingUsers = () => (adminUsers || []).filter(u => me && u.uid !== me.uid && u.role !== 'manager' && !(u.teams || []).length && !(u.consultants || []).length);
+function updateMoreBadge(){
+  const n = isMgr() ? pendingUsers().length : 0;
+  $('moreBd').hidden = !n; $('moreBd').textContent = n;
+  $('mAdmin').hidden = !isMgr(); $('mAdmin').textContent = n ? `Manage team (${n} new)` : 'Manage team';
+}
 
 async function syncNow(manual){
   if(!cloud || !me || sync.busy) return;
+  if(!me.verified){ renderSyncBar(); return; }
   if(!navigator.onLine){ renderSyncBar(); if(manual) toast('No internet. Changes will upload later.'); return; }
   sync.busy = true; sync.err = ''; sync.teamErr = ''; renderSyncBar();
   try{
-    for(const c of await dbAll()){                          // cases made before sign-in now belong to this account
-      if(c.scope !== 'team' && !c.ownerUid && !c.deleted){ c.ownerUid = me.uid; c.ownerEmail = me.email; c.ownerName = myName(); c.dirty = true; c.rev = Date.now(); await dbPut(c); }
-    }
-    for(const c of (await dbAll()).filter(x => x.dirty && (x.scope === 'team' || x.ownerUid === me.uid))) await pushCase(c);
+    await loadProfile();
+    if(isMgr()) await loadAdminUsers().catch(() => {});
+    for(const c of (await dbAll()).filter(x => x.dirty && pathOf(x) && allowedPath(pathOf(x)))) await pushCase(c);
     const byCid = new Map((await dbAll()).map(c => [c.cid, c]));
     const notes = [];
-    for(const scope of ['private', 'team']){
-      const key = scope === 'team' ? 'cur:team' : 'cur:private:' + me.uid;
+    for(const path of allowedPaths()){
+      const key = `cur:${me.uid}:${path}`;
       const stored = await metaGet(key), since = stored ?? 0;
-      const first = scope === 'team' && stored == null;      // the first download on a phone is not an "update"
+      const first = stored == null;                          // the first download of a list is not an "update"
       let docs;
-      try{ docs = await cloud.listCases(scope, me.uid, since); }
-      catch(e){ if(scope === 'team' && (e.code || '').includes('permission')){ sync.teamErr = errMsg(e); continue; } throw e; }
+      try{ docs = await cloud.listCases(path, since); }
+      catch(e){ if((e.code || '').includes('permission')){ sync.teamErr = errMsg(e); continue; } throw e; }
       let max = since;
-      for(const d of docs){ const n = await applyRemote(scope, d, byCid, first); if(n) notes.push(n); if(d.updatedAt > max) max = d.updatedAt; }
+      for(const d of docs){ const n = await applyRemote(path, d, byCid, first); if(n) notes.push(n); if(d.updatedAt > max) max = d.updatedAt; }
       if(docs.length) await metaSet(key, Math.max(0, max - 5000)); else if(first) await metaSet(key, 0);
     }
     await fetchMissingImages();
@@ -585,20 +672,25 @@ async function syncNow(manual){
 }
 
 async function onAuthChange(u){
+  const wasForm = acctForm;
   me = u;
   if(u){
+    await metaSet('session', u);
     const last = await metaGet('lastUid');
-    if(last && last !== u.uid){                             // someone else uses this phone: drop the other person's cached team copies
-      for(const c of await dbAll()) if(c.scope === 'team') await dbDel(c.id);
-      await metaSet('cur:team', null);
+    if(last && last !== u.uid){                             // someone else uses this phone: drop the other person's synced cases
+      for(const c of await dbAll()) if(pathOf(c)) await dbDel(c.id);
     }
     await metaSet('lastUid', u.uid);
     myDisplayName = (await metaGet('name:' + u.uid)) || '';
+    profile = (await metaGet('profile:' + u.uid)) || null;
     await refresh();
-    if(!$('acctSheet').hidden) $('acctSheet').hidden = true;
+    if(wasForm && u.verified) $('acctSheet').hidden = true;
     syncNow();
-  }else{ await refresh(); }
-  renderSyncBar(); renderAcct();
+  }else{
+    await metaSet('session', null); profile = null; adminUsers = null;
+    await refresh();
+  }
+  updateMoreBadge(); renderSyncBar(); renderAcct();
 }
 
 /* ---------- list ---------- */
@@ -619,20 +711,39 @@ function cardHTML(c){
         ${op ? `<span class="tag st">Operated</span>` : ''}
         ${isComp(c) ? `<span class="tag st">Complications</span>` : ''}
         ${isDischarged(c) ? `<span class="tag st">Discharged</span>` : ''}
-        ${c.scope === 'team' ? `<span class="tag">By ${esc(c.ownerName || nameOf(c.ownerEmail))}</span>` : ''}
+        ${pathOf(c) ? `<span class="tag">${esc(teamShort(c.team))} · ${esc(consName(c.team, c.consultant))}</span>` : `<span class="tag">On this phone only</span>`}
         ${c.pre?.length ? `<span class="tag">Pre ${c.pre.length}</span>` : ''}
         ${op && c.post?.length ? `<span class="tag">Post ${c.post.length}</span>` : ''}
-        ${c.dirty ? `<span class="tag">Waiting to upload</span>` : ''}
+        ${c.dirty && pathOf(c) ? `<span class="tag">Waiting to upload</span>` : ''}
       </div>
     </div></button>`;
 }
 const bdge = n => n ? `<span class="bd" aria-label="${n} new update${n === 1 ? '' : 's'}">${n}</span>` : '';
+const newTxt = list => { const n = list.filter(c => c.unseen).length; return n ? ` · ${n} new` : ''; };
+function renderFilters(){
+  const vis = cases.filter(visible), teams = teamsForMe(), hasLocal = vis.some(c => !pathOf(c));
+  const showTeam = teams.length > 1 || (teams.length >= 1 && hasLocal);
+  const teamOpts = [['all', `All (${vis.length})${newTxt(vis)}`]];
+  for(const t of teams){ const l = vis.filter(c => c.team === t.id); teamOpts.push([t.id, `${t.name} (${l.length})${newTxt(l)}`]); }
+  if(hasLocal) teamOpts.push(['local', `On this phone only (${vis.filter(c => !pathOf(c)).length})`]);
+  if(!teamOpts.some(o => o[0] === viewTeam)){ viewTeam = 'all'; viewCons = 'all'; }
+  $('selTeam').innerHTML = teamOpts.map(([v, l]) => `<option value="${v}">${esc(l)}</option>`).join('');
+  $('selTeam').value = viewTeam;
+  const scope = viewTeam === 'all' ? teams : (teamOf(viewTeam) && viewTeam !== 'local' ? [teamOf(viewTeam)] : []);
+  const consList = scope.flatMap(t => t.consultants.filter(k => allowedPath(`${t.id}/${k.id}`)).map(k => ({t, k})));
+  const showCons = consList.length > 1;
+  const optFor = ({t, k}) => { const l = vis.filter(c => pathOf(c) === `${t.id}/${k.id}`); return `<option value="${t.id}/${k.id}">${esc(k.name)} (${l.length})${newTxt(l)}</option>`; };
+  let html = `<option value="all">All consultants</option>`;
+  html += viewTeam === 'all' ? scope.map(t => `<optgroup label="${esc(t.name)}">${consList.filter(x => x.t.id === t.id).map(optFor).join('')}</optgroup>`).join('') : consList.map(optFor).join('');
+  if(!consList.some(x => `${x.t.id}/${x.k.id}` === viewCons)) viewCons = 'all';
+  $('selCons').innerHTML = html; $('selCons').value = viewCons;
+  $('selTeam').hidden = !showTeam; $('selCons').hidden = !showCons;
+  $('filters').hidden = !(showTeam || showCons);
+  $('filters').classList.toggle('one', !(showTeam && showCons));
+}
 function renderTabs(){
-  const mineL = cases.filter(isMine), teamL = me ? cases.filter(isTeamCase) : [];
-  $('tabMine').innerHTML = `My cases (${mineL.length})${bdge(mineL.filter(c => c.unseen).length)}`;
-  $('tabTeam').innerHTML = (me ? `Team list (${teamL.length})` : 'Team list') + bdge(teamL.filter(c => c.unseen).length);
-  $('tabMine').setAttribute('aria-selected', String(tab === 'mine')); $('tabTeam').setAttribute('aria-selected', String(tab === 'team'));
-  const cur = tab === 'team' ? teamL : mineL;
+  renderFilters();
+  const cur = cases.filter(inView);
   $('cats').innerHTML = SECTIONS.map(([k, label]) => {
     const inCat = cur.filter(c => sectionOf(c) === k);
     return `<button class="ctab" id="cat-${k}" data-cat="${k}" role="tab" aria-selected="${cat === k}">${label}<small>${inCat.length}</small>${bdge(inCat.filter(c => c.unseen).length)}</button>`;
@@ -640,22 +751,19 @@ function renderTabs(){
 }
 const CAT_HINT = {unplanned:'Cases without a date of operation appear here.', planned:'Cases with a date of operation appear here.',
   complicated:'Operated cases with complications appear here.', discharged:'Cases marked Complications resolved / Discharged appear here.'};
+function emptyAll(){
+  if(me && !me.verified) return `<div class="empty"><b>Verify your email</b>Open the email we sent you and tap the link, then tap here.<br><button class="btn primary" id="goSignin">Continue</button></div>`;
+  if(me && profile && !isMgr() && !allowedPaths().length)
+    return `<div class="empty"><b>Waiting for access</b>The manager has not added you to a team yet. Until then you can add cases that stay on this phone.</div>`;
+  return `<div class="empty"><b>No cases yet</b>Tap Add case to log your first patient.${sync.teamErr ? `<br><br>${esc(sync.teamErr)}` : ''}</div>`;
+}
 function renderList(){
   renderTabs();
-  if(tab === 'team' && !me){
-    $('list').innerHTML = `<div class="empty"><b>Sign in to see the team list</b>Shared cases from your operating team appear here. Your own cases stay on this phone either way.<br><button class="btn primary" id="goSignin">Sign in</button></div>`;
-    return;
-  }
+  const all = cases.filter(inView);
+  if(!cases.some(visible)){ $('list').innerHTML = emptyAll(); return; }
   const q = $('search').value.trim().toLowerCase();
-  const all = cases.filter(tab === 'team' ? isTeamCase : isMine);
-  if(!all.length){
-    $('list').innerHTML = tab === 'team'
-      ? `<div class="empty"><b>No shared cases yet</b>Open one of your cases, tap Edit, and switch on Share with team.${sync.teamErr ? `<br><br>${esc(sync.teamErr)}` : ''}</div>`
-      : `<div class="empty"><b>No cases yet</b>Tap Add case to log your first patient.</div>`;
-    return;
-  }
   if(q){                                                   // searching looks in every category
-    const rows = all.filter(c => [c.name, c.diagnosis, c.procedure, c.contact, c.compText].join(' ').toLowerCase().includes(q));
+    const rows = all.filter(c => [c.name, c.diagnosis, c.procedure, c.contact, c.compText, c.team ? consName(c.team, c.consultant) : '', c.team ? teamOf(c.team)?.name : ''].join(' ').toLowerCase().includes(q));
     if(!rows.length){ $('list').innerHTML = `<div class="empty"><b>No matches</b>Try a different name, diagnosis, procedure or number.</div>`; return; }
     let html = '';
     for(const [key, label] of SECTIONS){
@@ -669,19 +777,21 @@ function renderList(){
   $('list').innerHTML = items.length ? items.map(cardHTML).join('') : `<div class="empty"><b>No ${label.toLowerCase()} cases</b>${CAT_HINT[cat]}</div>`;
 }
 function statusInfo(){
-  if(!cloud) return {t:'Saved on this phone · sync unavailable', c:'off'};
-  if(!me) return {t:'Saved on this phone · tap to sign in', c:'off'};
-  if(sync.busy) return {t:'Syncing…', c:'busy'};
   const n = pendingCount();
+  if(!me) return {t: cloud ? 'Saved on this phone · tap to sign in' : 'Saved on this phone · sync unavailable', c:'off'};
+  if(!me.verified) return {t:'Verify your email · tap here', c:'err'};
+  if(!cloud) return {t:`Offline · ${n} waiting to upload`, c:'off'};
+  if(sync.busy) return {t:'Syncing…', c:'busy'};
   if(!navigator.onLine) return {t:`Offline · ${n} waiting to upload`, c:'off'};
   if(sync.err) return {t:'Sync problem · tap for details', c:'err'};
+  if(profile && !isMgr() && !allowedPaths().length) return {t:'Waiting for the manager to give you access', c:'busy'};
   if(n) return {t:`${n} waiting to upload`, c:'busy'};
   return {t: sync.last ? `Synced ${hhmm(sync.last)}` : 'Signed in', c:'ok'};
 }
-function renderSyncBar(){ const s = statusInfo(); const b = $('syncBar'); b.textContent = s.t; b.className = 'sync ' + s.c; }
+function renderSyncBar(){ const s = statusInfo(); const b = $('syncBar'); b.textContent = s.t; b.className = 'sync ' + s.c; updateMoreBadge(); }
 async function refresh(){ cases = await dbAll(); renderList(); fillSuggestions(); renderSyncBar(); }
 function fillSuggestions(){
-  const uniq = k => [...new Set(cases.filter(c => !c.deleted).map(c => (c[k] || '').trim()).filter(Boolean))].sort();
+  const uniq = k => [...new Set(cases.filter(visible).map(c => (c[k] || '').trim()).filter(Boolean))].sort();
   $('dxList').innerHTML = uniq('diagnosis').map(v => `<option value="${esc(v)}">`).join('');
   $('procList').innerHTML = uniq('procedure').map(v => `<option value="${esc(v)}">`).join('');
 }
@@ -717,6 +827,19 @@ function syncOperated(){
   syncPlanned();
   $('compWrap').hidden = !(on && $('fComp').checked);
 }
+/* team + consultant choice */
+function fillCons(cons){
+  const t = $('fTeam').value;
+  const ks = t && t !== 'local' ? teamOf(t).consultants.filter(k => allowedPath(`${t}/${k.id}`)) : [];
+  $('fCons').innerHTML = !ks.length ? `<option value="">—</option>` : (ks.length > 1 ? `<option value="">Choose consultant…</option>` : '') + ks.map(k => `<option value="${k.id}">${esc(k.name)}</option>`).join('');
+  $('fCons').value = ks.some(k => k.id === cons) ? cons : (ks.length === 1 ? ks[0].id : '');
+  $('fCons').disabled = ks.length <= 1;
+}
+function syncDisPerm(){
+  const t = $('fTeam').value, k = $('fCons').value, path = t && t !== 'local' && k ? `${t}/${k}` : '';
+  const ok = !path || canFullPath(path);
+  $('fDis').disabled = !ok; $('disHint').hidden = ok;
+}
 function openForm(c){
   freePool(formUrls);
   form = {id: c?.id ?? null, pre: [...(c?.pre || [])], post: [...(c?.post || [])], removed: []};
@@ -724,12 +847,24 @@ function openForm(c){
   $('fName').value = c?.name || ''; $('fAge').value = c?.age ?? '';
   $('fPhone').value = c?.contact || ''; $('fHx').value = c?.history || '';
   $('fDx').value = c?.diagnosis || ''; $('fProc').value = c?.procedure || '';
-  $('fCons').value = c ? consOf(c) : DEFAULT_CONSULTANT;
+  const synced = !!(c && pathOf(c)), teams = teamsForMe();
+  $('fTeam').innerHTML = (synced ? '' : (teams.length ? `<option value="">Choose team…</option>` : '')) + teams.map(t => `<option value="${t.id}">${esc(t.name)}</option>`).join('')
+    + (synced ? '' : `<option value="local">Keep on this phone only</option>`);
+  let team = c ? (c.team || 'local') : (teams.length ? '' : 'local'), cons = c?.consultant || '';
+  if(!c){
+    if(viewTeam !== 'all' && viewTeam !== 'local' && teams.some(t => t.id === viewTeam)) team = viewTeam;
+    else if(teams.length === 1) team = teams[0].id;
+    if(viewCons !== 'all' && team && viewCons.startsWith(team + '/')) cons = viewCons.split('/')[1];
+  }
+  $('fTeam').value = team;
+  fillCons(cons);
+  const lock = synced && !canFullCase(c);                   // only the consultant or manager can move a case
+  $('fTeam').disabled = lock; if(lock) $('fCons').disabled = true;
+  $('teamHint').textContent = !teams.length
+    ? (me ? 'You are not on a team yet. Cases stay on this phone until the manager adds you.' : 'Sign in to share cases with your team. Until then cases stay on this phone.')
+    : lock ? 'Only the consultant or the manager can move a case to another team.' : 'The case is shared automatically with the people assigned to this team and consultant.';
   const p = c ? prioOf(c) : '';
   document.querySelectorAll('input[name=prio]').forEach(r => r.checked = r.value === p);
-  const owner = !c || !c.ownerUid || (me && c.ownerUid === me.uid);
-  $('shareWrap').hidden = !(me && owner);                   // only the owner decides who sees a case
-  $('fShare').checked = c ? c.scope === 'team' : (tab === 'team' && !!me);
   $('fPlanned').checked = c ? isPlanned(c) : false;
   $('fDate').value = c?.date || '';
   $('fOperated').checked = c ? isOperated(c) : false;
@@ -737,7 +872,7 @@ function openForm(c){
   $('fComp').checked = c ? c.complications === true : false;
   $('fCompText').value = c?.compText || '';
   $('fDis').checked = c ? c.discharged === true : false;
-  syncOperated();
+  syncOperated(); syncDisPerm();
   thumbs('pre'); thumbs('post');
   $('formSheet').hidden = false; $('formSheet').scrollTop = 0;
 }
@@ -750,6 +885,8 @@ async function addFiles(kind, files){
 $('fPlanned').addEventListener('change', syncPlanned);
 $('fOperated').addEventListener('change', syncOperated);
 $('fComp').addEventListener('change', () => { $('compWrap').hidden = !$('fComp').checked; });
+$('fTeam').addEventListener('change', () => { fillCons(''); syncDisPerm(); });
+$('fCons').addEventListener('change', syncDisPerm);
 
 async function saveCase(){
   const name = $('fName').value.trim();
@@ -757,35 +894,43 @@ async function saveCase(){
   const operated = $('fOperated').checked;
   const planned = $('fPlanned').checked || operated;
   const date = planned ? $('fDate').value : '';
+  const tv = $('fTeam').value, team = tv === 'local' ? '' : tv, cons = team ? $('fCons').value : '';
   if(!name){ toast('Enter the patient name'); $('fName').focus(); return; }
+  if(tv === ''){ toast('Choose a team (or keep the case on this phone only)'); $('fTeam').focus(); return; }
+  if(team && !cons){ toast('Choose the consultant'); $('fCons').focus(); return; }
   if(!prio){ toast('Choose a priority'); return; }
   if(planned && !date){ toast('Enter the date of operation'); $('fDate').focus(); return; }
   const prev = form.id ? await dbGet(form.id) : null;
-  const scope = !$('shareWrap').hidden ? ($('fShare').checked ? 'team' : 'private') : (prev?.scope || 'private');
+  const path = team ? `${team}/${cons}` : '';
+  const discharged = operated && $('fDis').checked;
+  if(path && discharged && !canFullPath(path) && !(prev && prev.discharged === true && pathOf(prev) === path)){
+    toast('Only the consultant or the manager can discharge a case'); return;
+  }
   const rec = {
     name, age: $('fAge').value.trim(), contact: $('fPhone').value.trim(), history: $('fHx').value.trim(),
-    diagnosis: $('fDx').value.trim(), procedure: $('fProc').value.trim(), consultant: $('fCons').value || DEFAULT_CONSULTANT,
+    diagnosis: $('fDx').value.trim(), procedure: $('fProc').value.trim(),
+    team, consultant: cons,
     priority: prio, planned, date,
     operated, opNotes: $('fOpNotes').value.trim(), followUp: $('fFollow').value.trim(),
     complications: operated && $('fComp').checked, compText: $('fCompText').value.trim(),
-    discharged: operated && $('fDis').checked,
+    discharged,
     pre: form.pre, post: form.post,
     created: prev?.created || Date.now(), updated: Date.now(),
-    cid: prev?.cid || uuid(), scope,
+    cid: prev?.cid || uuid(),
     ownerUid: prev ? (prev.ownerUid || '') : (me?.uid || ''), ownerEmail: prev ? (prev.ownerEmail || '') : (me?.email || ''),
     ownerName: prev ? (prev.ownerName || '') : (me ? myName() : ''),
     editedBy: me?.email || prev?.editedBy || '', editedByName: me ? myName() : (prev?.editedByName || ''),
     unseen: false, upd: null, remoteRev: prev?.remoteRev || 0,
-    rev: Math.max(Date.now(), (prev?.rev || 0) + 1), dirty: true,
-    syncedScope: prev?.syncedScope || null, remoteExists: prev?.remoteExists || false,
+    rev: Math.max(Date.now(), (prev?.rev || 0) + 1), dirty: !!path,
+    syncedPath: prev?.syncedPath || null, remoteExists: prev?.remoteExists || false,
     delImgs: [...(prev?.delImgs || []), ...form.removed]
   };
   if(form.id) rec.id = form.id;
   const id = await dbPut(rec);
   const detailOpen = !$('detailSheet').hidden;
   closeForm();
-  if(tab === 'team' && scope !== 'team') tab = 'mine'; else if(tab === 'mine' && scope === 'team') tab = 'team';
   cat = sectionOf(rec);                                     // follow the case to the list it now belongs to
+  if(!inView({...rec, id})){ viewTeam = 'all'; viewCons = 'all'; }
   await refresh(); toast('Case saved'); scheduleSync();
   if(detailOpen) showDetail(rec.id || id);
 }
@@ -794,15 +939,14 @@ async function saveCase(){
 async function showDetail(id){
   const c = await dbGet(id); if(!c) return;
   freePool(detailUrls);
-  const p = prioOf(c), op = isOperated(c), comp = isComp(c), dis = isDischarged(c);
+  const p = prioOf(c), op = isOperated(c), comp = isComp(c), dis = isDischarged(c), synced = !!pathOf(c);
   const grid = (arr, label) => arr?.length
     ? `<div class="imgs"><h3>${label}</h3><div class="thumbs">${arr.map((e, i) => e.blob
         ? `<button class="th" data-k="${label}" data-i="${i}" aria-label="${label} image ${i+1}"><img alt=""></button>`
         : `<div class="th ph">Waiting to download</div>`).join('')}</div></div>`
     : `<div class="imgs"><h3>${label}</h3><div class="c-dx">No images added</div></div>`;
   const tel = (c.contact || '').replace(/[^\d+]/g, '');
-  const chips = [c.scope === 'team' && 'Shared with team', op && 'Operated', comp && 'Complications', dis && 'Discharged'].filter(Boolean).map(t => `<span class="tag st">${t}</span>`).join('');
-  const isOwner = !c.ownerUid || (me && c.ownerUid === me.uid);
+  const chips = [op && 'Operated', comp && 'Complications', dis && 'Discharged'].filter(Boolean).map(t => `<span class="tag st">${t}</span>`).join('');
   const upd = c.unseen && c.upd ? c.upd : null;
   $('detailBody').innerHTML = `
     ${upd ? `<div class="upd">${updText(upd)}</div>` : ''}
@@ -815,18 +959,19 @@ async function showDetail(id){
       <div><dt>Past history</dt><dd>${esc(c.history) || '—'}</dd></div>
       <div><dt>Diagnosis</dt><dd>${esc(c.diagnosis) || '—'}</dd></div>
       <div><dt>Procedure</dt><dd>${esc(c.procedure) || '—'}</dd></div>
-      <div><dt>Consultant</dt><dd>${esc(consOf(c))}</dd></div>
+      <div><dt>Team</dt><dd>${synced ? esc(teamOf(c.team)?.name || c.team) : 'On this phone only (not shared)'}</dd></div>
+      ${synced ? `<div><dt>Consultant</dt><dd>${esc(consName(c.team, c.consultant))}</dd></div>` : ''}
       ${op ? `<div><dt>Operative notes</dt><dd>${esc(c.opNotes) || '—'}</dd></div>
       <div><dt>Post-operative follow up</dt><dd>${esc(c.followUp) || '—'}</dd></div>` : ''}
       ${comp ? `<div><dt>Complications</dt><dd>${esc(c.compText) || '—'}</dd></div>` : ''}
       ${dis ? `<div><dt>Status</dt><dd>${comp ? 'Complications resolved / Discharged' : 'Discharged'}</dd></div>` : ''}
-      ${c.scope === 'team' ? `<div><dt>Shared by</dt><dd>${esc(c.ownerName || nameOf(c.ownerEmail))}</dd></div>
+      ${synced && c.ownerEmail ? `<div><dt>Added by</dt><dd>${esc(c.ownerName || nameOf(c.ownerEmail))}</dd></div>
       <div><dt>Last updated</dt><dd>${esc(c.editedByName || nameOf(c.editedBy))} · ${whenStr(c.remoteRev || c.rev)}</dd></div>` : ''}
     </dl>
     ${grid(c.pre, 'Pre-op imaging')}
     ${op ? grid(c.post, 'Post-op imaging') : ''}
     ${NOTES_HTML}
-    <div class="actions"><button class="btn primary" id="editBtn">Edit case</button>${isOwner ? '<button class="btn danger" id="delBtn">Delete case</button>' : ''}</div>`;
+    <div class="actions"><button class="btn primary" id="editBtn">Edit case</button>${canFullCase(c) ? '<button class="btn danger" id="delBtn">Delete case</button>' : ''}</div>`;
   $('detailBody').querySelectorAll('button.th').forEach(t => {
     const arr = t.dataset.k.startsWith('Pre') ? c.pre : c.post;
     const img = t.querySelector('img'); img.src = mkUrl(arr[+t.dataset.i].blob, detailUrls);
@@ -835,7 +980,7 @@ async function showDetail(id){
   $('editBtn').onclick = () => openForm(c);
   if($('delBtn')) $('delBtn').onclick = async () => {
     if(!confirm(`Delete ${c.name}? This cannot be undone.`)) return;
-    if(c.remoteExists || c.syncedScope){ c.deleted = true; c.dirty = true; c.rev = Math.max(Date.now(), (c.rev || 0) + 1); await dbPut(c); scheduleSync(); }
+    if(c.remoteExists || c.syncedPath){ c.deleted = true; c.dirty = true; c.rev = Math.max(Date.now(), (c.rev || 0) + 1); await dbPut(c); scheduleSync(); }
     else await dbDel(c.id);
     $('detailSheet').hidden = true; freePool(detailUrls); await refresh(); toast('Case deleted');
   };
@@ -854,61 +999,163 @@ function authMsg(e){
   if(c.includes('api-key')) return 'The app key looks wrong. Copy the Firebase settings again and send them to your developer.';
   if(c === 'auth/invalid-credential' || c === 'auth/wrong-password' || c === 'auth/user-not-found') return 'Wrong email or password.';
   if(c === 'auth/invalid-email') return 'That email address is not valid.';
+  if(c === 'auth/email-already-in-use') return 'This email already has an account. Use Sign in instead.';
+  if(c === 'auth/weak-password') return 'The password must be at least 6 characters.';
   if(c === 'auth/too-many-requests') return 'Too many attempts. Wait a few minutes and try again.';
-  if(c === 'auth/network-request-failed' || /network/i.test(m)) return 'No internet connection. Sign-in needs internet the first time.';
+  if(c === 'auth/network-request-failed' || /network/i.test(m)) return 'No internet connection. Sign-in and sign-up need internet.';
   if(c === 'auth/operation-not-allowed') return 'Email sign-in is not switched on in Firebase (Authentication → Sign-in method).';
-  return m || 'Could not sign in.';
+  return m || 'Something went wrong.';
+}
+function accessText(){
+  if(!profile) return 'Setting up your profile…';
+  const parts2 = [];
+  if(isMgr()) return 'Manager · all teams and consultants';
+  profile.teams.forEach(t => parts2.push(`${teamOf(t)?.name || t} (all consultants)`));
+  profile.consultants.forEach(p => { const [t, k] = p.split('/'); parts2.push(`${consName(t, k)} (${teamShort(t)})`); });
+  return `${ROLES[profile.role] || 'Member'} · ` + (parts2.length ? parts2.join(', ') : 'no team yet. Waiting for the manager.');
 }
 function renderAcct(){
   const b = $('acctBody'); if(!b) return;
-  if(!cloud){
+  acctForm = false;
+  if(!cloud && !me){
     b.innerHTML = `<p class="msg">Sync is not available right now because the Firebase library could not load. Connect to the internet and reopen the app. Your cases are safe on this phone.</p>`;
     return;
   }
   if(!me){
-    const keep = [$('aEmail')?.value || '', $('aPass')?.value || ''];
-    b.innerHTML = `<p>Sign in to sync your cases and see the team list. Your cases stay on this phone either way. Sign-in needs internet the first time.</p>
-      <label class="f">Email<input id="aEmail" type="email" inputmode="email" autocomplete="username"></label>
-      <label class="f">Password<input id="aPass" type="password" autocomplete="current-password"></label>
+    acctForm = true;
+    const keep = [$('aName')?.value || '', $('aEmail')?.value || '', $('aPass')?.value || ''];
+    b.innerHTML = acctMode === 'up'
+      ? `<p>Create your account. After you verify your email, the manager will give you access to a team. Until then cases stay on your phone.</p>
+        <label class="f">Your name<input id="aName" autocomplete="name" placeholder="Dr …"></label>
+        <label class="f">Email<input id="aEmail" type="email" inputmode="email" autocomplete="username"></label>
+        <label class="f">Password (6 or more characters)<input id="aPass" type="password" autocomplete="new-password"></label>
+        <div class="msg" id="aMsg"></div>
+        <button class="btn primary" id="aUp">Create account</button>
+        <button class="btn" id="aToIn">I already have an account</button>`
+      : `<p>Sign in to sync your cases with your team. Your cases stay on this phone either way. Sign-in needs internet.</p>
+        <label class="f">Email<input id="aEmail" type="email" inputmode="email" autocomplete="username"></label>
+        <label class="f">Password<input id="aPass" type="password" autocomplete="current-password"></label>
+        <div class="msg" id="aMsg"></div>
+        <button class="btn primary" id="aIn">Sign in</button>
+        <button class="btn" id="aForgot">Forgot password</button>
+        <button class="btn" id="aToUp">Create account</button>`;
+    if($('aName')) $('aName').value = keep[0]; $('aEmail').value = keep[1]; $('aPass').value = keep[2];
+    return;
+  }
+  if(!me.verified){
+    b.innerHTML = `<p><b>Verify your email</b><br>We sent a message to <b>${esc(me.email)}</b>. Open it and tap the link. Then come back and tap the button below. Check your spam folder too.</p>
       <div class="msg" id="aMsg"></div>
-      <button class="btn primary" id="aIn">Sign in</button>
-      <button class="btn" id="aForgot">Forgot password</button>`;
-    $('aEmail').value = keep[0]; $('aPass').value = keep[1];
+      <button class="btn primary" id="aVerified">I verified my email</button>
+      <button class="btn" id="aResend">Send the email again</button>
+      <button class="btn danger" id="aOut">Sign out</button>`;
     return;
   }
   const n = pendingCount(), s = statusInfo();
   b.innerHTML = `<dl>
       <div><dt>Signed in as</dt><dd>${esc(me.email)}</dd></div>
+      <div><dt>Access</dt><dd>${esc(accessText())}</dd></div>
       <div><dt>Status</dt><dd>${esc(s.t)}</dd></div>
       <div><dt>Waiting to upload</dt><dd>${n} case${n === 1 ? '' : 's'}</dd></div>
       <div><dt>Last sync</dt><dd>${sync.last ? new Date(sync.last).toLocaleString() : 'Not yet'}</dd></div>
       ${sync.err ? `<div><dt>Problem</dt><dd>${esc(sync.err)}</dd></div>` : ''}
-      ${sync.teamErr ? `<div><dt>Team list</dt><dd>${esc(sync.teamErr)}</dd></div>` : ''}
+      ${sync.teamErr ? `<div><dt>Some lists</dt><dd>${esc(sync.teamErr)}</dd></div>` : ''}
     </dl>
     <label class="f">Your name (shown on updates)<input id="aName" value="${esc(myDisplayName)}" placeholder="${esc(nameOf(me.email))}" autocomplete="name"></label>
     <button class="btn" id="aNameSave">Save name</button>
     <button class="btn primary" id="aSync">Sync now</button>
+    ${isMgr() ? '<button class="btn" id="aAdmin">Manage team</button>' : ''}
     <button class="btn danger" id="aOut">Sign out</button>
-    <p class="msg">Signing out keeps your cases on this phone.</p>`;
+    <p class="msg">Signing out keeps your own phone-only cases on this phone and removes shared cases until you sign in again.</p>`;
 }
 function openAcct(){ renderAcct(); $('acctSheet').hidden = false; $('acctSheet').scrollTop = 0; }
 $('acctBody').addEventListener('click', async e => {
   const id = e.target.id; const msg = t => { const m = $('aMsg'); if(m){ m.textContent = t; m.className = 'msg bad'; } };
-  if(id === 'aIn'){
-    const email = $('aEmail').value.trim(), pw = $('aPass').value;
-    if(!email || !pw){ msg('Enter your email and password.'); return; }
-    $('aMsg').className = 'msg'; $('aMsg').textContent = 'Signing in…';
-    try{ await cloud.signIn(email, pw); }catch(err){ msg(authMsg(err)); }
-  }else if(id === 'aForgot'){
-    const email = $('aEmail').value.trim(); if(!email){ msg('Type your email first, then tap Forgot password.'); return; }
-    try{ await cloud.resetPassword(email); $('aMsg').className = 'msg'; $('aMsg').textContent = 'If that email is registered, a reset link was sent.'; }catch(err){ msg(authMsg(err)); }
-  }else if(id === 'aNameSave'){ myDisplayName = $('aName').value.trim(); await metaSet('name:' + me.uid, myDisplayName); toast('Name saved'); }
-  else if(id === 'aSync'){ await syncNow(true); renderAcct(); }
-  else if(id === 'aOut'){ if(confirm('Sign out? Your cases stay on this phone.')) await cloud.signOut(); }
+  const note = t => { const m = $('aMsg'); if(m){ m.textContent = t; m.className = 'msg'; } };
+  try{
+    if(id === 'aToUp'){ acctMode = 'up'; renderAcct(); }
+    else if(id === 'aToIn'){ acctMode = 'in'; renderAcct(); }
+    else if(id === 'aIn'){
+      const email = $('aEmail').value.trim().toLowerCase(), pw = $('aPass').value;
+      if(!email || !pw){ msg('Enter your email and password.'); return; }
+      note('Signing in…'); await cloud.signIn(email, pw);
+    }else if(id === 'aUp'){
+      const name = $('aName').value.trim(), email = $('aEmail').value.trim().toLowerCase(), pw = $('aPass').value;
+      if(!name || !email || !pw){ msg('Enter your name, email and a password.'); return; }
+      if(pw.length < 6){ msg('The password must be at least 6 characters.'); return; }
+      note('Creating your account…');
+      const u = await cloud.signUp(email, pw);
+      await metaSet('name:' + u.uid, name); myDisplayName = name;
+      try{ await cloud.sendVerification(); }catch{}
+    }else if(id === 'aForgot'){
+      const email = $('aEmail').value.trim(); if(!email){ msg('Type your email first, then tap Forgot password.'); return; }
+      await cloud.resetPassword(email); note('If that email is registered, a reset link was sent.');
+    }else if(id === 'aVerified'){
+      note('Checking…'); const u = await cloud.reloadUser(); await onAuthChange(u);
+      if(!u.verified) msg('Not verified yet. Open the link in the email first.');
+    }else if(id === 'aResend'){ await cloud.sendVerification(); note('Email sent. Check your inbox and spam folder.'); }
+    else if(id === 'aNameSave'){
+      myDisplayName = $('aName').value.trim(); await metaSet('name:' + me.uid, myDisplayName);
+      cloud?.updateProfile?.(me.uid, {name: myDisplayName}).catch(() => {}); toast('Name saved');
+    }else if(id === 'aSync'){ await syncNow(true); renderAcct(); }
+    else if(id === 'aAdmin'){ $('acctSheet').hidden = true; openAdmin(); }
+    else if(id === 'aOut'){ if(confirm('Sign out? Your phone-only cases stay on this phone.')) await cloud.signOut(); }
+  }catch(err){ msg(authMsg(err)); }
 });
 $('acctBack').onclick = () => { $('acctSheet').hidden = true; };
 $('syncBar').onclick = openAcct;
 $('mAcct').onclick = openAcct;
+
+/* ---------- manager screen ---------- */
+let adminOpenUid = null;
+function userSummary(u){
+  const bits = [];
+  (u.teams || []).forEach(t => bits.push(`${teamShort(t)} (all)`));
+  (u.consultants || []).forEach(p => { const [t, k] = p.split('/'); bits.push(consName(t, k)); });
+  return bits.length ? bits.join(', ') : 'No access yet';
+}
+function renderAdmin(){
+  const b = $('adminBody');
+  if(!adminUsers){ b.innerHTML = '<p class="msg">Loading…</p>'; return; }
+  const list = adminUsers.filter(u => u.uid !== me.uid);
+  const pend = new Set(pendingUsers().map(u => u.uid));
+  list.sort((a, c) => (pend.has(c.uid) - pend.has(a.uid)) || (a.name || a.email || '').localeCompare(c.name || c.email || ''));
+  if(!list.length){ b.innerHTML = `<p class="msg pad">Nobody else has signed up yet. Ask your team to open the app, tap the status line under the title, and choose Create account.</p>`; return; }
+  b.innerHTML = `<p class="msg">New sign-ups appear first. Tick whole teams, or only the consultants whose cases a person may see, then Save.</p>` + list.map(u => `
+    <details class="ucard" data-uid="${esc(u.uid)}" ${pend.has(u.uid) || u.uid === adminOpenUid ? 'open' : ''}>
+      <summary><b>${esc(u.name || nameOf(u.email))}</b> ${pend.has(u.uid) ? '<span class="tag pr p-high">New</span>' : ''}<br>
+        <span class="muted">${esc(u.email)}</span><br><span class="muted">${esc(ROLES[u.role] || 'Member')} · ${esc(userSummary(u))}</span></summary>
+      <div class="ubody">
+        <label class="f">Role<select class="uRole">${['member','fellow','consultant'].map(r => `<option value="${r}" ${u.role === r ? 'selected' : ''}>${ROLES[r]}</option>`).join('')}</select></label>
+        <div><div class="ghead">Whole teams (all consultants)</div>
+          ${TEAMS.map(t => `<label class="chk sm"><input type="checkbox" class="uTeam" value="${t.id}" ${(u.teams || []).includes(t.id) ? 'checked' : ''}><span>${esc(t.name)}</span></label>`).join('')}</div>
+        <div><div class="ghead">Only specific consultants</div>
+          ${TEAMS.map(t => `<div class="gteam">${esc(t.name)}</div>` + t.consultants.map(k => `<label class="chk sm"><input type="checkbox" class="uCons" value="${t.id}/${k.id}" ${(u.consultants || []).includes(`${t.id}/${k.id}`) ? 'checked' : ''}><span>${esc(k.name)}</span></label>`).join('')).join('')}</div>
+        <div class="hint">Members and fellows can view and edit cases but cannot delete or discharge them. A Consultant has full control of his own cases.</div>
+        <button class="btn primary uSave">Save</button>
+      </div>
+    </details>`).join('');
+}
+async function openAdmin(){
+  adminUsers = adminUsers || null; renderAdmin(); $('adminSheet').hidden = false; $('adminSheet').scrollTop = 0;
+  try{ await loadAdminUsers(); }catch(e){ $('adminBody').innerHTML = `<p class="msg bad pad">${esc(errMsg(e))}</p>`; return; }
+  renderAdmin();
+}
+$('adminBody').addEventListener('click', async e => {
+  const btn = e.target.closest('.uSave'); if(!btn) return;
+  const card = btn.closest('.ucard'), uid = card.dataset.uid;
+  const a = {role: card.querySelector('.uRole').value,
+    teams: [...card.querySelectorAll('.uTeam:checked')].map(x => x.value),
+    consultants: [...card.querySelectorAll('.uCons:checked')].map(x => x.value)};
+  btn.disabled = true;
+  try{
+    await cloud.setUserAccess(uid, a);
+    const u = adminUsers.find(x => x.uid === uid); Object.assign(u, a);
+    adminOpenUid = uid; updateMoreBadge(); renderAdmin(); toast('Saved. The person gets access on their next sync.');
+  }catch(err){ btn.disabled = false; toast(errMsg(err)); }
+});
+$('adminBack').onclick = () => { $('adminSheet').hidden = true; };
+$('adminRefresh').onclick = () => openAdmin();
+$('mAdmin').onclick = openAdmin;
 
 /* ---------- backup / restore / csv ---------- */
 function download(blob, name){
@@ -918,11 +1165,11 @@ function download(blob, name){
 async function backup(){
   const out = [];
   const enc = async arr => { const r = []; for(const e of arr) if(e.blob) r.push({iid:e.iid, data: await b2d(e.blob)}); return r; };
-  for(const c of cases.filter(x => !x.deleted)){
-    const {id, dirty, rev, syncedScope, remoteExists, delImgs, unseen, upd, remoteRev, ...rest} = c;
+  for(const c of cases.filter(visible)){
+    const {id, dirty, rev, syncedPath, remoteExists, delImgs, unseen, upd, remoteRev, ...rest} = c;
     out.push({...rest, pre: await enc(c.pre), post: await enc(c.post)});
   }
-  download(new Blob([JSON.stringify({app:'operative-log', version:4, cases:out})], {type:'application/json'}), `operative-record-backup-${today()}.json`);
+  download(new Blob([JSON.stringify({app:'operative-log', version:5, cases:out})], {type:'application/json'}), `operative-record-backup-${today()}.json`);
   toast('Backup saved to Downloads');
 }
 async function restore(file){
@@ -931,9 +1178,11 @@ async function restore(file){
     if(data.app !== 'operative-log') throw 0;
     const dec = async arr => { const r = []; for(const x of arr || []) r.push(imgEntry(await d2b(typeof x === 'string' ? x : x.data))); return r; };
     for(const c of data.cases){
-      const rec = {...c, pre: await dec(c.pre), post: await dec(c.post), cid: uuid(), scope: 'private', ownerUid: '', ownerEmail: '',
-        dirty: true, rev: Date.now(), syncedScope: null, remoteExists: false, delImgs: [], unseen: false, upd: null, remoteRev: 0};
-      delete rec.id; await dbPut(rec);
+      const p = c.team && c.consultant ? `${c.team}/${c.consultant}` : '';
+      const keep = p && allowedPath(p);                        // restored cases go back to their team only if you are allowed to use it
+      const rec = {...c, pre: await dec(c.pre), post: await dec(c.post), cid: uuid(), team: keep ? c.team : '', consultant: keep ? c.consultant : '',
+        dirty: !!keep, rev: Date.now(), syncedPath: null, remoteExists: false, delImgs: [], unseen: false, upd: null, remoteRev: 0};
+      delete rec.scope; delete rec.id; await dbPut(rec);
     }
     await refresh(); toast(`Restored ${data.cases.length} cases`); scheduleSync();
   }catch{ toast('That file is not an Operative record backup'); }
@@ -941,10 +1190,10 @@ async function restore(file){
 function csv(){
   const q = v => `"${String(v ?? '').replace(/"/g, '""')}"`;
   const label = Object.fromEntries(SECTIONS), order = SECTIONS.map(x => x[0]);
-  const rows = [['Section','List','Date of operation','Name','Age','Contact number','Priority','Past history','Diagnosis','Procedure','Consultant','Operated','Operative notes','Post-operative follow up','Complications','Discharged','Pre-op images','Post-op images'].map(q).join(',')];
-  cases.filter(c => tab === 'team' ? isTeamCase(c) : isMine(c))
+  const rows = [['Section','Team','Consultant','Date of operation','Name','Age','Contact number','Priority','Past history','Diagnosis','Procedure','Operated','Operative notes','Post-operative follow up','Complications','Discharged','Pre-op images','Post-op images'].map(q).join(',')];
+  cases.filter(inView)
     .sort((a, b) => order.indexOf(sectionOf(a)) - order.indexOf(sectionOf(b)) || byKey(a, b)).forEach(c =>
-    rows.push([label[sectionOf(c)], tab === 'team' ? 'Team list' : 'My cases', isPlanned(c) ? c.date : 'Not planned', c.name, c.age, c.contact, PR_LABEL[prioOf(c)], c.history, c.diagnosis, c.procedure, consOf(c),
+    rows.push([label[sectionOf(c)], pathOf(c) ? teamOf(c.team)?.name : 'On this phone only', pathOf(c) ? consName(c.team, c.consultant) : '', isPlanned(c) ? c.date : 'Not planned', c.name, c.age, c.contact, PR_LABEL[prioOf(c)], c.history, c.diagnosis, c.procedure,
       isOperated(c) ? 'Yes' : 'No', c.opNotes, c.followUp, isComp(c) ? (c.compText || 'Yes') : '', isDischarged(c) ? 'Yes' : 'No',
       c.pre?.length||0, isOperated(c) ? (c.post?.length||0) : 0].map(q).join(',')));
   download(new Blob(['\ufeff' + rows.join('\n')], {type:'text/csv'}), `operative-list-${today()}.csv`);
@@ -952,15 +1201,14 @@ function csv(){
 
 /* ---------- wiring ---------- */
 $('notesSlot').innerHTML = NOTES_HTML;
-$('fCons').innerHTML = CONSULTANTS.map(n => `<option>${esc(n)}</option>`).join('');
 $('search').addEventListener('input', renderList);
 $('list').addEventListener('click', e => {
   if(e.target.id === 'goSignin'){ openAcct(); return; }
   const b = e.target.closest('.case'); if(b) showDetail(+b.dataset.id);
 });
 $('cats').addEventListener('click', e => { const t = e.target.closest('.ctab'); if(t){ cat = t.dataset.cat; renderList(); } });
-$('tabMine').onclick = () => { tab = 'mine'; renderList(); };
-$('tabTeam').onclick = () => { tab = 'team'; renderList(); };
+$('selTeam').onchange = e => { viewTeam = e.target.value; viewCons = 'all'; renderList(); };
+$('selCons').onchange = e => { viewCons = e.target.value; renderList(); };
 $('newBtn').onclick = () => openForm(null);
 $('cancelBtn').onclick = closeForm;
 $('saveBtn').onclick = saveCase;
@@ -977,6 +1225,8 @@ $('restoreFile').onchange = e => { if(e.target.files[0]) restore(e.target.files[
   navigator.storage?.persist?.();
   await migrate();
   sync.last = (await metaGet('lastSync')) || 0;
+  me = (await metaGet('session')) || null;                 // remembered sign-in, so the app works offline straight away
+  if(me){ profile = (await metaGet('profile:' + me.uid)) || null; myDisplayName = (await metaGet('name:' + me.uid)) || ''; }
   await refresh();
   if('serviceWorker' in navigator){
     const hadController = !!navigator.serviceWorker.controller;
@@ -988,7 +1238,7 @@ $('restoreFile').onchange = e => { if(e.target.files[0]) restore(e.target.files[
   try{ cloud = window.__cloudMock || await makeFirebaseCloud(); }catch(e){ cloud = null; console.warn('Firebase not loaded', e); }
   renderSyncBar();
   if(cloud) cloud.onAuth(onAuthChange);
-  setInterval(() => { if(document.visibilityState === 'visible') syncNow(); }, 60000);
+  setInterval(() => { if(document.visibilityState === 'visible') syncNow(); }, 120000);
   window.addEventListener('online', () => syncNow());
   document.addEventListener('visibilitychange', () => { if(document.visibilityState === 'visible') syncNow(); });
 })();

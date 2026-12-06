@@ -2,43 +2,74 @@ rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
 
-    // ---- TEAM MEMBERS: put every team member's email here (lowercase) ----
-    function isTeam() {
+    // ---- The manager: only this verified email can give people access ----
+    function isManager() {
       return request.auth != null
-        && request.auth.token.email in [
-          'member1@example.com',
-          'member2@example.com'
-        ];
+        && request.auth.token.email_verified == true
+        && request.auth.token.email == 'bedoahmed1999@gmail.com';
+    }
+    function verified() {
+      return request.auth != null && request.auth.token.email_verified == true;
+    }
+    function me() {
+      return get(/databases/$(database)/documents/users/$(request.auth.uid)).data;
+    }
+    function hasProfile() {
+      return exists(/databases/$(database)/documents/users/$(request.auth.uid));
+    }
+    // May this person see cases of this team + consultant?
+    function canViewPath(team, cons) {
+      return isManager()
+        || (verified() && hasProfile()
+            && (team in me().teams || (team + '/' + cons) in me().consultants));
+    }
+    // May this person delete or discharge cases of this team + consultant?
+    function canFullPath(team, cons) {
+      return isManager()
+        || (verified() && hasProfile()
+            && me().role == 'consultant'
+            && (team + '/' + cons) in me().consultants);
     }
 
-    // Private cases: only their owner can read or write them.
-    match /users/{uid}/cases/{cid} {
-      allow read, write: if isTeam() && request.auth.uid == uid;
+    // People. Everyone creates their own profile as a plain member with no access.
+    match /users/{uid} {
+      allow read: if verified() && (request.auth.uid == uid || isManager());
+      allow create: if verified() && request.auth.uid == uid
+        && (isManager()
+            || (request.resource.data.role == 'member'
+                && request.resource.data.teams.size() == 0
+                && request.resource.data.consultants.size() == 0));
+      allow update: if isManager()
+        || (verified() && request.auth.uid == uid
+            && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['name']));
+      allow delete: if isManager();
     }
 
-    // Shared cases: the whole team can read and edit; only the owner can delete them.
-    match /sharedCases/{cid} {
-      allow read: if isTeam();
-      allow create: if isTeam()
-        && request.resource.data.ownerUid == request.auth.uid;
-      allow update: if isTeam()
-        && request.resource.data.ownerUid == resource.data.ownerUid
-        && (request.resource.data.get('deleted', false) == false
-            || resource.data.ownerUid == request.auth.uid);
+    // Cases: one folder per team and consultant.
+    match /teams/{team}/consultants/{cons}/cases/{cid} {
+      allow read: if canViewPath(team, cons);
+      allow create: if canViewPath(team, cons)
+        && (canFullPath(team, cons)
+            || request.resource.data.get('discharged', false) == false);
+      allow update: if canViewPath(team, cons)
+        && (canFullPath(team, cons)
+            || (request.resource.data.get('deleted', false) == false
+                && request.resource.data.get('discharged', false)
+                   == resource.data.get('discharged', false)));
       allow delete: if false;
     }
 
-    // Images (compressed copies). Private images: owner only. Shared images: whole team.
+    // Image copies follow the access of their case.
     match /images/{iid} {
-      allow get: if isTeam()
-        && (resource.data.ownerUid == request.auth.uid || resource.data.shared == true);
-      allow create: if isTeam()
+      allow get: if canViewPath(resource.data.team, resource.data.cons);
+      allow create: if canViewPath(request.resource.data.team, request.resource.data.cons)
         && request.resource.data.ownerUid == request.auth.uid;
-      allow update: if isTeam()
-        && request.resource.data.ownerUid == resource.data.ownerUid
-        && (resource.data.ownerUid == request.auth.uid
-            || get(/databases/$(database)/documents/sharedCases/$(resource.data.cid)).data.ownerUid == request.auth.uid);
-      allow delete: if isTeam() && resource.data.ownerUid == request.auth.uid;
+      allow update: if canViewPath(resource.data.team, resource.data.cons)
+        && canViewPath(request.resource.data.team, request.resource.data.cons)
+        && request.resource.data.ownerUid == resource.data.ownerUid;
+      allow delete: if isManager()
+        || (canViewPath(resource.data.team, resource.data.cons)
+            && resource.data.ownerUid == request.auth.uid);
     }
   }
 }
