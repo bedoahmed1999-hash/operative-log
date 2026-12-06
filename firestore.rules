@@ -14,21 +14,23 @@ service cloud.firestore {
     function me() {
       return get(/databases/$(database)/documents/users/$(request.auth.uid)).data;
     }
-    function hasProfile() {
-      return exists(/databases/$(database)/documents/users/$(request.auth.uid));
-    }
     // May this person see cases of this team + consultant?
     function canViewPath(team, cons) {
       return isManager()
-        || (verified() && hasProfile()
+        || (verified()
             && (team in me().teams || (team + '/' + cons) in me().consultants));
     }
-    // May this person delete or discharge cases of this team + consultant?
+    // May this person delete or move cases? (the manager, or a consultant for his own cases)
     function canFullPath(team, cons) {
       return isManager()
-        || (verified() && hasProfile()
+        || (verified()
             && me().role == 'consultant'
             && (team + '/' + cons) in me().consultants);
+    }
+    // May this person discharge cases? (full control, or a specialist on a list he can see)
+    function canDischargePath(team, cons) {
+      return canFullPath(team, cons)
+        || (verified() && me().role == 'specialist' && canViewPath(team, cons));
     }
 
     // People. Everyone creates their own profile as a plain member with no access.
@@ -45,17 +47,21 @@ service cloud.firestore {
       allow delete: if isManager();
     }
 
-    // Cases: one folder per team and consultant.
+    // Cases: one folder per team and consultant. Deleted cases stay (marked deleted) so they can be restored.
     match /teams/{team}/consultants/{cons}/cases/{cid} {
       allow read: if canViewPath(team, cons);
       allow create: if canViewPath(team, cons)
         && (canFullPath(team, cons)
-            || request.resource.data.get('discharged', false) == false);
+            || (request.resource.data.get('deleted', false) == false
+                && (request.resource.data.get('discharged', false) == false
+                    || canDischargePath(team, cons))));
       allow update: if canViewPath(team, cons)
         && (canFullPath(team, cons)
-            || (request.resource.data.get('deleted', false) == false
-                && request.resource.data.get('discharged', false)
-                   == resource.data.get('discharged', false)));
+            || (resource.data.get('deleted', false) == false
+                && request.resource.data.get('deleted', false) == false
+                && (request.resource.data.get('discharged', false)
+                      == resource.data.get('discharged', false)
+                    || canDischargePath(team, cons))));
       allow delete: if false;
     }
 
@@ -73,4 +79,3 @@ service cloud.firestore {
     }
   }
 }
-

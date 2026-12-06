@@ -102,7 +102,7 @@ main{padding:0 0 110px}
 /* sheets */
 .sheet{position:fixed;inset:0;z-index:20;background:var(--bg);overflow-y:auto;overscroll-behavior:contain}
 #formSheet{z-index:30}
-#acctSheet,#adminSheet{z-index:35}
+#acctSheet,#adminSheet,#trashSheet{z-index:35}
 .sheet-bar{position:sticky;top:0;z-index:2;background:var(--surface);border-bottom:1px solid var(--line);
   display:flex;align-items:center;justify-content:space-between;padding:max(10px,env(safe-area-inset-top)) 12px 10px}
 .sheet-bar h2{margin:0;font-size:1.1rem}
@@ -196,6 +196,7 @@ dd a{color:var(--accent);font-weight:600}
   <div class="menu" id="menu" hidden>
     <button id="mAcct">Account &amp; sync</button>
     <button id="mAdmin" hidden>Manage team</button>
+    <button id="mTrash" hidden>Deleted cases</button>
     <button id="mBackup">Back up all data</button>
     <button id="mRestore">Restore from backup</button>
     <button id="mCsv">Export list as CSV</button>
@@ -258,7 +259,7 @@ dd a{color:var(--accent);font-weight:600}
       </div>
       <div class="plan">
         <label class="chk"><input type="checkbox" id="fDis"><span>Complications resolved / Discharged</span></label>
-        <div class="hint" id="disHint" hidden>Only the consultant or the manager can discharge a case.</div>
+        <div class="hint" id="disHint" hidden>Only a specialist, the consultant or the manager can discharge a case.</div>
       </div>
     </div>
     <input type="file" id="preFile" accept="image/*" multiple hidden>
@@ -296,6 +297,16 @@ dd a{color:var(--accent);font-weight:600}
   <div class="form" id="adminBody"></div>
 </section>
 
+<!-- deleted cases (manager) -->
+<section class="sheet" id="trashSheet" hidden aria-label="Deleted cases">
+  <div class="sheet-bar">
+    <button class="btn" id="trashBack">Back</button>
+    <h2>Deleted cases</h2>
+    <span style="width:64px"></span>
+  </div>
+  <div class="form" id="trashBody"></div>
+</section>
+
 <div class="viewer" id="viewer" hidden>
   <button class="close" id="viewerClose">Close</button>
   <img id="viewerImg" alt="Imaging">
@@ -322,7 +333,7 @@ const TEAMS = [
   {id:'arthroscopy', name:'Arthroscopic team', consultants:[{id:'to-be-added', name:'Consultant (to be added)'}]},
   {id:'trauma', name:'Trauma team', consultants:[{id:'ramy', name:'Dr Ramy'}, {id:'nael', name:'Dr Nael'}, {id:'tarek', name:'Dr Tarek'}]}
 ];
-const ROLES = {manager:'Manager', consultant:'Consultant', fellow:'Fellow / specialist', member:'Member'};
+const ROLES = {manager:'Manager', consultant:'Consultant', specialist:'Specialist', fellow:'Fellow', member:'Member'};
 
 /* ---------- local storage (IndexedDB, on this device) ---------- */
 const STORE = 'cases', META = 'meta';
@@ -384,9 +395,11 @@ const isMgr = () => !!me && profile?.role === 'manager';
 const allowedPath = path => !!me && !!profile && (isMgr() || profile.teams.includes(path.split('/')[0]) || profile.consultants.includes(path));
 const allowedPaths = () => ALL_PATHS.filter(allowedPath);
 const canFullPath = path => !!me && !!profile && (isMgr() || (profile.role === 'consultant' && profile.consultants.includes(path)));
+// specialists may also discharge cases (but not delete or move them)
+const canDischargePath = path => canFullPath(path) || (!!me && !!profile && profile.role === 'specialist' && allowedPath(path));
 const canFullCase = c => !pathOf(c) || canFullPath(pathOf(c));
 const teamsForMe = () => TEAMS.filter(t => t.consultants.some(k => allowedPath(`${t.id}/${k.id}`)));
-const visible = c => !c.deleted && (!pathOf(c) || (!!me && me.verified && allowedPath(pathOf(c))));
+const visible = c => !c.trashed && (!pathOf(c) || (!!me && me.verified && allowedPath(pathOf(c))));
 const inView = c => visible(c)
   && (viewTeam === 'all' || (viewTeam === 'local' ? !pathOf(c) : c.team === viewTeam))
   && (viewCons === 'all' || pathOf(c) === viewCons);
@@ -445,6 +458,7 @@ async function migrate(){
   for(const c of await dbAll()){
     let ch = false;
     if(!c.cid){ c.cid = uuid(); ch = true; }
+    if(c.deleted !== undefined){ c.trashed = c.deleted === true; delete c.deleted; ch = true; }
     for(const k of ['pre','post']){
       if(!Array.isArray(c[k])){ c[k] = []; ch = true; }
       if(c[k].some(x => x instanceof Blob)){ c[k] = c[k].map(x => x instanceof Blob ? imgEntry(x) : x); ch = true; }
@@ -535,7 +549,7 @@ function fromRemote(path, d, local){
     complications:d.complications === true, compText:d.compText || '', discharged:d.discharged === true,
     created:d.created || Date.now(), ownerUid:d.ownerUid || '', ownerEmail:d.ownerEmail || '', ownerName:d.ownerName || '',
     editedBy:d.editedBy || '', editedByName:d.editedByName || '',
-    rev:d.updatedAt, remoteRev:d.updatedAt, dirty:false, deleted:false, syncedPath:path, remoteExists:true, delImgs:[],
+    rev:d.updatedAt, remoteRev:d.updatedAt, dirty:false, trashed:d.deleted === true, deletedBy:d.deletedByName || (d.deletedBy ? nameOf(d.deletedBy) : ''), syncedPath:path, remoteExists:true, delImgs:[],
     pre:mergeImgs(local?.pre, d.pre || []), post:mergeImgs(local?.post, d.post || [])
   };
   if(local?.id !== undefined) r.id = local.id; else delete r.id;
@@ -545,7 +559,14 @@ function fromRemote(path, d, local){
 async function applyRemote(path, d, byCid, quiet){
   const local = byCid.get(d.cid);
   if(d.deleted){
-    if(local && !local.dirty && (local.syncedPath === path || pathOf(local) === path)){ await dbDel(local.id); byCid.delete(d.cid); }
+    const gone = d.moved || !d.name || !isMgr();            // only the manager keeps deleted cases, so he can restore them
+    if(gone){
+      if(local && !local.dirty && (local.syncedPath === path || pathOf(local) === path)){ await dbDel(local.id); byCid.delete(d.cid); }
+      return null;
+    }
+    if(local && local.dirty) return null;
+    const del = fromRemote(path, d, local); del.unseen = false; del.upd = null;
+    del.id = await dbPut(del); byCid.set(del.cid, del);
     return null;
   }
   if(local && local.dirty) return null;                  // your unsent edits win until they are uploaded
@@ -564,21 +585,19 @@ async function pushCase(c0){
   let c = await dbGet(c0.id);
   if(!c || !c.dirty) return;
   const path = pathOf(c), [team, cons] = path.split('/');
-  const startRev = c.rev;
-  if(c.deleted){
-    if(c.syncedPath) await cloud.putCase(c.syncedPath, c.cid, {deleted:true, ownerUid:c.ownerUid || me.uid, editedBy:me.email});
-    for(const e of [...c.pre, ...c.post]) if(e.up){ try{ await cloud.deleteImage(e.iid); }catch{} }
-    await dbDel(c.id); return;
-  }
+  const startRev = c.rev, trashed = c.trashed === true;
   for(const k of ['pre','post']) for(const e of c[k]) if(e.blob && !e.up){
     await cloud.putImage(e.iid, {cid:c.cid, team, cons, ownerUid:me.uid, data: await cloudCopy(e.blob)});
     e.up = true;
   }
   const moved = c.syncedPath && c.syncedPath !== path;
   if(moved) for(const e of [...c.pre, ...c.post]) if(e.up){ try{ await cloud.setImageLocation(e.iid, team, cons); }catch{} }
-  await cloud.putCase(path, c.cid, caseData(c));
-  if(moved) await cloud.putCase(c.syncedPath, c.cid, {deleted:true, ownerUid:c.ownerUid || me.uid, editedBy:me.email});
+  const data = caseData(c);
+  // a deleted case keeps all its data (and images) on the server so the manager can restore it
+  await cloud.putCase(path, c.cid, trashed ? {...data, deleted:true, deletedBy:me.email, deletedByName:myName()} : data);
+  if(moved) await cloud.putCase(c.syncedPath, c.cid, {deleted:true, moved:true, ownerUid:c.ownerUid || me.uid, editedBy:me.email});
   for(const iid of c.delImgs || []){ try{ await cloud.deleteImage(iid); }catch{} }
+  if(trashed && !isMgr()){ await dbDel(c.id); return; }
   const fresh = await dbGet(c.id); if(!fresh) return;
   const up = new Set([...c.pre, ...c.post].filter(e => e.up).map(e => e.iid));
   for(const k of ['pre','post']) for(const e of fresh[k]) if(up.has(e.iid)) e.up = true;
@@ -588,7 +607,7 @@ async function pushCase(c0){
 }
 async function fetchMissingImages(){
   for(const c of await dbAll()){
-    if(c.deleted || !pathOf(c) || !allowedPath(pathOf(c))) continue;
+    if(!pathOf(c) || !allowedPath(pathOf(c))) continue;
     for(const e of [...c.pre, ...c.post]) if(!e.blob){
       let r = null;
       try{ r = await cloud.getImage(e.iid); }catch(err){ if((err.code || '').includes('permission') || err.code === 'not-found') continue; throw err; }
@@ -633,7 +652,9 @@ async function loadAdminUsers(){
   updateMoreBadge();
 }
 const pendingUsers = () => (adminUsers || []).filter(u => me && u.uid !== me.uid && u.role !== 'manager' && !(u.teams || []).length && !(u.consultants || []).length);
+const trashList = () => cases.filter(c => c.trashed && pathOf(c) && c.name).sort((a, b) => (b.remoteRev || b.rev || 0) - (a.remoteRev || a.rev || 0));
 function updateMoreBadge(){
+  $('mTrash').hidden = !isMgr(); $('mTrash').textContent = `Deleted cases (${trashList().length})`;
   const n = isMgr() ? pendingUsers().length : 0;
   $('moreBd').hidden = !n; $('moreBd').textContent = n;
   $('mAdmin').hidden = !isMgr(); $('mAdmin').textContent = n ? `Manage team (${n} new)` : 'Manage team';
@@ -789,7 +810,7 @@ function statusInfo(){
   return {t: sync.last ? `Synced ${hhmm(sync.last)}` : 'Signed in', c:'ok'};
 }
 function renderSyncBar(){ const s = statusInfo(); const b = $('syncBar'); b.textContent = s.t; b.className = 'sync ' + s.c; updateMoreBadge(); }
-async function refresh(){ cases = await dbAll(); renderList(); fillSuggestions(); renderSyncBar(); }
+async function refresh(){ cases = await dbAll(); renderList(); fillSuggestions(); renderSyncBar(); if(!$('trashSheet').hidden) renderTrash(); }
 function fillSuggestions(){
   const uniq = k => [...new Set(cases.filter(visible).map(c => (c[k] || '').trim()).filter(Boolean))].sort();
   $('dxList').innerHTML = uniq('diagnosis').map(v => `<option value="${esc(v)}">`).join('');
@@ -837,7 +858,7 @@ function fillCons(cons){
 }
 function syncDisPerm(){
   const t = $('fTeam').value, k = $('fCons').value, path = t && t !== 'local' && k ? `${t}/${k}` : '';
-  const ok = !path || canFullPath(path);
+  const ok = !path || canDischargePath(path);
   $('fDis').disabled = !ok; $('disHint').hidden = ok;
 }
 function openForm(c){
@@ -903,8 +924,8 @@ async function saveCase(){
   const prev = form.id ? await dbGet(form.id) : null;
   const path = team ? `${team}/${cons}` : '';
   const discharged = operated && $('fDis').checked;
-  if(path && discharged && !canFullPath(path) && !(prev && prev.discharged === true && pathOf(prev) === path)){
-    toast('Only the consultant or the manager can discharge a case'); return;
+  if(path && discharged && !canDischargePath(path) && !(prev && prev.discharged === true && pathOf(prev) === path)){
+    toast('Only a specialist, the consultant or the manager can discharge a case'); return;
   }
   const rec = {
     name, age: $('fAge').value.trim(), contact: $('fPhone').value.trim(), history: $('fHx').value.trim(),
@@ -980,9 +1001,9 @@ async function showDetail(id){
   $('editBtn').onclick = () => openForm(c);
   if($('delBtn')) $('delBtn').onclick = async () => {
     if(!confirm(`Delete ${c.name}? This cannot be undone.`)) return;
-    if(c.remoteExists || c.syncedPath){ c.deleted = true; c.dirty = true; c.rev = Math.max(Date.now(), (c.rev || 0) + 1); await dbPut(c); scheduleSync(); }
+    if(c.remoteExists || c.syncedPath){ c.trashed = true; c.deletedBy = myName(); c.dirty = true; c.rev = Math.max(Date.now(), (c.rev || 0) + 1); await dbPut(c); scheduleSync(); }
     else await dbDel(c.id);
-    $('detailSheet').hidden = true; freePool(detailUrls); await refresh(); toast('Case deleted');
+    $('detailSheet').hidden = true; freePool(detailUrls); await refresh(); toast(isMgr() && c.trashed ? 'Case deleted. You can restore it from More → Deleted cases.' : 'Case deleted', isMgr() && c.trashed ? 4500 : 2600);
   };
   $('detailSheet').hidden = false; $('detailSheet').scrollTop = 0;
   if(c.unseen){ const f = await dbGet(id); if(f){ f.unseen = false; await dbPut(f); await refresh(); } }   // opening a case marks its update as seen
@@ -1125,12 +1146,12 @@ function renderAdmin(){
       <summary><b>${esc(u.name || nameOf(u.email))}</b> ${pend.has(u.uid) ? '<span class="tag pr p-high">New</span>' : ''}<br>
         <span class="muted">${esc(u.email)}</span><br><span class="muted">${esc(ROLES[u.role] || 'Member')} · ${esc(userSummary(u))}</span></summary>
       <div class="ubody">
-        <label class="f">Role<select class="uRole">${['member','fellow','consultant'].map(r => `<option value="${r}" ${u.role === r ? 'selected' : ''}>${ROLES[r]}</option>`).join('')}</select></label>
+        <label class="f">Role<select class="uRole">${['member','fellow','specialist','consultant'].map(r => `<option value="${r}" ${u.role === r ? 'selected' : ''}>${ROLES[r]}</option>`).join('')}</select></label>
         <div><div class="ghead">Whole teams (all consultants)</div>
           ${TEAMS.map(t => `<label class="chk sm"><input type="checkbox" class="uTeam" value="${t.id}" ${(u.teams || []).includes(t.id) ? 'checked' : ''}><span>${esc(t.name)}</span></label>`).join('')}</div>
         <div><div class="ghead">Only specific consultants</div>
           ${TEAMS.map(t => `<div class="gteam">${esc(t.name)}</div>` + t.consultants.map(k => `<label class="chk sm"><input type="checkbox" class="uCons" value="${t.id}/${k.id}" ${(u.consultants || []).includes(`${t.id}/${k.id}`) ? 'checked' : ''}><span>${esc(k.name)}</span></label>`).join('')).join('')}</div>
-        <div class="hint">Members and fellows can view and edit cases but cannot delete or discharge them. A Consultant has full control of his own cases.</div>
+        <div class="hint">Members and fellows can view and edit cases. Specialists can also discharge them. Only a Consultant (his own cases) or you can delete or move a case.</div>
         <button class="btn primary uSave">Save</button>
       </div>
     </details>`).join('');
@@ -1156,6 +1177,28 @@ $('adminBody').addEventListener('click', async e => {
 $('adminBack').onclick = () => { $('adminSheet').hidden = true; };
 $('adminRefresh').onclick = () => openAdmin();
 $('mAdmin').onclick = openAdmin;
+
+/* ---------- deleted cases (manager only) ---------- */
+function renderTrash(){
+  const b = $('trashBody'), list = trashList();
+  b.innerHTML = list.length
+    ? `<p class="msg">Cases deleted by mistake can be restored here. A restored case returns to its team for everyone who has access.</p>` + list.map(c => `
+      <div class="plan">
+        <div><b>${esc(c.name)}</b>${c.age !== '' && c.age != null ? ` <span class="c-age">${esc(c.age)} y</span>` : ''}<br>
+          <span class="hint">${esc(teamShort(c.team))} · ${esc(consName(c.team, c.consultant))}</span></div>
+        <div class="hint">Deleted by ${esc(c.deletedBy || 'someone')} · ${whenStr(c.remoteRev || c.rev)}</div>
+        <button class="btn primary" data-restore="${c.id}">Restore</button>
+      </div>`).join('')
+    : `<p class="msg pad">No deleted cases.</p>`;
+}
+$('trashBody').addEventListener('click', async e => {
+  const id = e.target.dataset?.restore; if(!id) return;
+  const c = await dbGet(+id); if(!c) return;
+  c.trashed = false; c.dirty = true; c.unseen = false; c.upd = null; c.rev = Math.max(Date.now(), (c.rev || 0) + 1);
+  await dbPut(c); await refresh(); scheduleSync(); toast(`${c.name} restored`);
+});
+$('mTrash').onclick = () => { renderTrash(); $('trashSheet').hidden = false; $('trashSheet').scrollTop = 0; };
+$('trashBack').onclick = () => { $('trashSheet').hidden = true; };
 
 /* ---------- backup / restore / csv ---------- */
 function download(blob, name){
