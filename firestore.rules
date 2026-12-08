@@ -47,6 +47,12 @@ service cloud.firestore {
       allow delete: if isManager();
     }
 
+    // Notes for each team: anyone signed in can read them; only the manager can change them.
+    match /teamNotes/{team} {
+      allow read: if verified();
+      allow write: if isManager();
+    }
+
     // Cases: one folder per team and consultant. Deleted cases stay (marked deleted) so they can be restored.
     match /teams/{team}/consultants/{cons}/cases/{cid} {
       allow read: if canViewPath(team, cons);

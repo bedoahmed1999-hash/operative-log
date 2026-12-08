@@ -70,6 +70,8 @@ h1{margin:0;font-size:1.4rem;font-weight:800;letter-spacing:.01em}
 .notes summary{padding:10px 14px;font-weight:700;cursor:pointer}
 .notes ul{margin:0;padding:0 14px 12px 32px}
 .notes li{margin:2px 0}
+.notes .nedit{padding:0 14px 12px}
+.notes .nedit .btn{padding:7px 14px;font-size:.85rem}
 
 /* list */
 main{padding:0 0 110px}
@@ -102,7 +104,7 @@ main{padding:0 0 110px}
 /* sheets */
 .sheet{position:fixed;inset:0;z-index:20;background:var(--bg);overflow-y:auto;overscroll-behavior:contain}
 #formSheet{z-index:30}
-#acctSheet,#adminSheet,#trashSheet{z-index:35}
+#acctSheet,#adminSheet,#trashSheet,#notesSheet{z-index:35}
 .sheet-bar{position:sticky;top:0;z-index:2;background:var(--surface);border-bottom:1px solid var(--line);
   display:flex;align-items:center;justify-content:space-between;padding:max(10px,env(safe-area-inset-top)) 12px 10px}
 .sheet-bar h2{margin:0;font-size:1.1rem}
@@ -197,6 +199,7 @@ dd a{color:var(--accent);font-weight:600}
     <button id="mAcct">Account &amp; sync</button>
     <button id="mAdmin" hidden>Manage team</button>
     <button id="mTrash" hidden>Deleted cases</button>
+    <button id="mNotes" hidden>Team notes</button>
     <button id="mBackup">Back up all data</button>
     <button id="mRestore">Restore from backup</button>
     <button id="mCsv">Export list as CSV</button>
@@ -297,6 +300,16 @@ dd a{color:var(--accent);font-weight:600}
   <div class="form" id="adminBody"></div>
 </section>
 
+<!-- team notes editor (manager) -->
+<section class="sheet" id="notesSheet" hidden aria-label="Team notes">
+  <div class="sheet-bar">
+    <button class="btn" id="notesBack">Back</button>
+    <h2>Team notes</h2>
+    <span style="width:64px"></span>
+  </div>
+  <div class="form" id="notesBody"></div>
+</section>
+
 <!-- deleted cases (manager) -->
 <section class="sheet" id="trashSheet" hidden aria-label="Deleted cases">
   <div class="sheet-bar">
@@ -331,6 +344,7 @@ const MANAGER_EMAIL = 'bedoahmed1999@gmail.com';     // the manager; must match 
 const TEAMS = [
   {id:'spine', name:'Spine team', consultants:[{id:'mostafa-kandeel', name:'Dr Mostafa Kandeel'}, {id:'awad', name:'Dr Awad'}]},
   {id:'arthroscopy', name:'Arthroscopic team', consultants:[{id:'to-be-added', name:'Consultant (to be added)'}]},
+  {id:'joint-replacement', name:'Joint replacement team', consultants:[{id:'to-be-added', name:'Consultant (to be added)'}]},
   {id:'trauma', name:'Trauma team', consultants:[{id:'ramy', name:'Dr Ramy'}, {id:'nael', name:'Dr Nael'}, {id:'tarek', name:'Dr Tarek'}]}
 ];
 const ROLES = {manager:'Manager', consultant:'Consultant', specialist:'Specialist', fellow:'Fellow', member:'Member'};
@@ -339,7 +353,7 @@ const ROLES = {manager:'Manager', consultant:'Consultant', specialist:'Specialis
 const STORE = 'cases', META = 'meta';
 let db, cases = [], form = {id:null, pre:[], post:[], removed:[]};
 const formUrls = [], detailUrls = [];
-let cloud = null, me = null, profile = null, adminUsers = null;
+let cloud = null, me = null, profile = null, adminUsers = null, teamNotes = {}, notesAt = 0;
 let cat = 'unplanned', viewTeam = 'all', viewCons = 'all', myDisplayName = '', acctMode = 'in', acctForm = false;
 const sync = {busy:false, last:0, err:'', teamErr:''};
 
@@ -417,16 +431,36 @@ const sortKey = c => isPlanned(c) ? parts(c.date).getTime() : added(c);
 const byKey = (a, b) => sortKey(a) - sortKey(b) || added(a) - added(b) || (a.id || 0) - (b.id || 0);
 const PHONE_SVG = '<svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6.6 10.8a15.1 15.1 0 006.6 6.6l2.2-2.2a1 1 0 011-.25 11.4 11.4 0 003.6.6 1 1 0 011 1V20a1 1 0 01-1 1A17 17 0 013 4a1 1 0 011-1h3.5a1 1 0 011 1c0 1.25.2 2.45.6 3.6a1 1 0 01-.25 1z"/></svg>';
 
-const NOTES_HTML = `<details class="notes" open>
-  <summary>Notes</summary>
-  <ul>
-    <li><b>Any patient:</b></li>
-    <li>Blood donation</li>
-    <li>Admission at 7th floor, prepare payment (visa)</li>
-    <li><b>If Cervical</b> → Philadelphia neck collar (necessary for op)</li>
-    <li><b>If Lumbar</b> → sterile surgical stapler</li>
-  </ul>
-</details>`;
+/* Notes shown for each team. The manager edits them in the app; they are stored in Firebase and everyone on the team gets them.
+   Until he changes a team's notes, the built-in text below is used. One line per note; **double stars** make words bold. */
+const DEFAULT_NOTES = {
+  spine: `**Any patient:**
+Blood donation
+Admission at 7th floor, prepare payment (visa)
+**If Cervical** → Philadelphia neck collar (necessary for op)
+**If Lumbar** → sterile surgical stapler`
+};
+const notesText = id => teamNotes[id] ? (teamNotes[id].text || '') : (DEFAULT_NOTES[id] || '');
+const notesLines = id => notesText(id).split('\n').map(l => l.trim()).filter(Boolean);
+const noteHTML = line => esc(line).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>');
+function notesFor(teamId, open, force){
+  const lines = notesLines(teamId), mgr = isMgr();
+  if(!lines.length && !(force && mgr)) return '';
+  return `<details class="notes"${open ? ' open' : ''}><summary>Notes · ${esc(teamOf(teamId)?.name || teamId)}</summary>`
+    + (lines.length ? `<ul>${lines.map(l => `<li>${noteHTML(l)}</li>`).join('')}</ul>` : `<div class="hint pad">No notes yet.</div>`)
+    + (mgr ? `<div class="nedit"><button class="btn" data-editnotes="${esc(teamId)}">Edit notes</button></div>` : '') + `</details>`;
+}
+let notesKey = '';
+function renderNotes(){                                  // notes of the team being looked at (one open box, or collapsed boxes for several teams)
+  const mine = teamsForMe().map(t => t.id);
+  const single = viewTeam !== 'all' && viewTeam !== 'local' && mine.includes(viewTeam);
+  let ids = viewTeam === 'all' ? mine : (single ? [viewTeam] : []);
+  ids = ids.filter(id => notesLines(id).length || (isMgr() && single));
+  const open = ids.length === 1, key = JSON.stringify([ids, open, isMgr(), ids.map(notesLines)]);
+  if(key === notesKey) return;                           // keep boxes as the person left them (open or closed)
+  notesKey = key;
+  $('notesSlot').innerHTML = ids.map(id => notesFor(id, open, true)).join('');
+}
 
 async function resizeTo(blob, max, q){
   const bmp = await createImageBitmap(blob);
@@ -504,6 +538,8 @@ async function makeFirebaseCloud(){
     updateProfile: (uid, patch) => T(fsM.updateDoc(fsM.doc(fdb, 'users', uid), patch)),
     async listUsers(){ const s = await T(fsM.getDocsFromServer(fsM.collection(fdb, 'users'))); return s.docs.map(d => { const {createdAt, ...x} = d.data(); return {...x, uid:d.id}; }); },
     setUserAccess: (uid, a) => T(fsM.updateDoc(fsM.doc(fdb, 'users', uid), {role:a.role, teams:a.teams, consultants:a.consultants})),
+    async listNotes(){ const s = await T(fsM.getDocsFromServer(fsM.collection(fdb, 'teamNotes'))); return s.docs.map(d => { const x = d.data(); return {team:d.id, text:x.text || '', updatedByName:x.updatedByName || '', updatedAt:x.updatedAt?.toMillis?.() ?? 0}; }); },
+    setNotes: (team, text, byName) => T(fsM.setDoc(fsM.doc(fdb, 'teamNotes', team), {text, updatedBy:auth.currentUser?.email || '', updatedByName:byName, updatedAt:fsM.serverTimestamp()})),
     async listCases(path, sinceMs){
       const q = fsM.query(col(path), fsM.where('updatedAt', '>=', fsM.Timestamp.fromMillis(sinceMs)), fsM.orderBy('updatedAt'));
       const snap = await T(fsM.getDocsFromServer(q));
@@ -647,6 +683,11 @@ async function loadProfile(){
   }
   if(changed) toast('Your access was updated by the manager', 5000);
 }
+async function loadNotes(force){
+  if(!force && Date.now() - notesAt < 600000) return;
+  const next = {}; (await cloud.listNotes()).forEach(n => { next[n.team] = n; });
+  teamNotes = next; notesAt = Date.now(); await metaSet('teamNotes', teamNotes);
+}
 async function loadAdminUsers(){
   adminUsers = await cloud.listUsers();
   updateMoreBadge();
@@ -654,7 +695,7 @@ async function loadAdminUsers(){
 const pendingUsers = () => (adminUsers || []).filter(u => me && u.uid !== me.uid && u.role !== 'manager' && !(u.teams || []).length && !(u.consultants || []).length);
 const trashList = () => cases.filter(c => c.trashed && pathOf(c) && c.name).sort((a, b) => (b.remoteRev || b.rev || 0) - (a.remoteRev || a.rev || 0));
 function updateMoreBadge(){
-  $('mTrash').hidden = !isMgr(); $('mTrash').textContent = `Deleted cases (${trashList().length})`;
+  $('mNotes').hidden = !isMgr(); $('mTrash').hidden = !isMgr(); $('mTrash').textContent = `Deleted cases (${trashList().length})`;
   const n = isMgr() ? pendingUsers().length : 0;
   $('moreBd').hidden = !n; $('moreBd').textContent = n;
   $('mAdmin').hidden = !isMgr(); $('mAdmin').textContent = n ? `Manage team (${n} new)` : 'Manage team';
@@ -667,6 +708,7 @@ async function syncNow(manual){
   sync.busy = true; sync.err = ''; sync.teamErr = ''; renderSyncBar();
   try{
     await loadProfile();
+    await loadNotes(!!manual).catch(() => {});                 // notes are optional: ignore problems here
     if(isMgr()) await loadAdminUsers().catch(() => {});
     for(const c of (await dbAll()).filter(x => x.dirty && pathOf(x) && allowedPath(pathOf(x)))) await pushCase(c);
     const byCid = new Map((await dbAll()).map(c => [c.cid, c]));
@@ -780,6 +822,7 @@ function emptyAll(){
 }
 function renderList(){
   renderTabs();
+  renderNotes();
   const all = cases.filter(inView);
   if(!cases.some(visible)){ $('list').innerHTML = emptyAll(); return; }
   const q = $('search').value.trim().toLowerCase();
@@ -991,7 +1034,7 @@ async function showDetail(id){
     </dl>
     ${grid(c.pre, 'Pre-op imaging')}
     ${op ? grid(c.post, 'Post-op imaging') : ''}
-    ${NOTES_HTML}
+    ${c.team ? notesFor(c.team, true, true) : ''}
     <div class="actions"><button class="btn primary" id="editBtn">Edit case</button>${canFullCase(c) ? '<button class="btn danger" id="delBtn">Delete case</button>' : ''}</div>`;
   $('detailBody').querySelectorAll('button.th').forEach(t => {
     const arr = t.dataset.k.startsWith('Pre') ? c.pre : c.post;
@@ -1178,6 +1221,36 @@ $('adminBack').onclick = () => { $('adminSheet').hidden = true; };
 $('adminRefresh').onclick = () => openAdmin();
 $('mAdmin').onclick = openAdmin;
 
+/* ---------- team notes editor (manager only) ---------- */
+function renderNotesEditor(openTeam){
+  $('notesBody').innerHTML = `<p class="msg">These notes appear for everyone on the team, in the list and inside each case. Write one note per line. Put **double stars** around words to make them bold. Only you can change them.</p>`
+    + TEAMS.map(t => {
+      const n = teamNotes[t.id];
+      const info = n ? `Changed${n.updatedByName ? ' by ' + esc(n.updatedByName) : ''} · ${whenStr(n.updatedAt)}` : (DEFAULT_NOTES[t.id] ? 'Built-in note, not changed yet' : 'No notes yet');
+      return `<details class="ucard" data-team="${esc(t.id)}" ${openTeam === t.id ? 'open' : ''}>
+        <summary><b>${esc(t.name)}</b><br><span class="muted">${info}</span></summary>
+        <div class="ubody"><label class="f">Notes<textarea class="nText" rows="8">${esc(notesText(t.id))}</textarea></label>
+        <button class="btn primary nSave">Save notes</button></div></details>`;
+    }).join('');
+}
+function openNotesEditor(team){ renderNotesEditor(team); $('notesSheet').hidden = false; $('notesSheet').scrollTop = 0; }
+$('notesBody').addEventListener('click', async e => {
+  const btn = e.target.closest('.nSave'); if(!btn) return;
+  const card = btn.closest('.ucard'), team = card.dataset.team, text = card.querySelector('.nText').value.trim();
+  if(!cloud || !me){ toast('Sign in first. Saving notes needs internet.'); return; }
+  if(!navigator.onLine){ toast('You need internet to save notes. Your text is still here.'); return; }
+  btn.disabled = true;
+  try{
+    await cloud.setNotes(team, text, myName());
+    teamNotes[team] = {team, text, updatedByName: myName(), updatedAt: Date.now()}; notesAt = Date.now();
+    await metaSet('teamNotes', teamNotes); notesKey = ''; renderList(); renderNotesEditor(team);
+    toast('Notes saved. Everyone gets them on their next sync.', 4000);
+  }catch(err){ btn.disabled = false; toast(!navigator.onLine ? 'You need internet to save notes.' : errMsg(err)); }
+});
+$('mNotes').onclick = () => openNotesEditor(null);
+$('notesBack').onclick = () => { $('notesSheet').hidden = true; };
+document.addEventListener('click', e => { const b = e.target.closest('[data-editnotes]'); if(b){ e.preventDefault(); openNotesEditor(b.dataset.editnotes); } });
+
 /* ---------- deleted cases (manager only) ---------- */
 function renderTrash(){
   const b = $('trashBody'), list = trashList();
@@ -1243,7 +1316,6 @@ function csv(){
 }
 
 /* ---------- wiring ---------- */
-$('notesSlot').innerHTML = NOTES_HTML;
 $('search').addEventListener('input', renderList);
 $('list').addEventListener('click', e => {
   if(e.target.id === 'goSignin'){ openAcct(); return; }
@@ -1268,6 +1340,7 @@ $('restoreFile').onchange = e => { if(e.target.files[0]) restore(e.target.files[
   navigator.storage?.persist?.();
   await migrate();
   sync.last = (await metaGet('lastSync')) || 0;
+  teamNotes = (await metaGet('teamNotes')) || {};
   me = (await metaGet('session')) || null;                 // remembered sign-in, so the app works offline straight away
   if(me){ profile = (await metaGet('profile:' + me.uid)) || null; myDisplayName = (await metaGet('name:' + me.uid)) || ''; }
   await refresh();
