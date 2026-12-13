@@ -566,7 +566,7 @@ const caseData = c => {
     priority:prioOf(c), planned:isPlanned(c), date:s(c.date),
     operated:isOperated(c), opNotes:s(c.opNotes), followUp:s(c.followUp),
     complications:c.complications === true, compText:s(c.compText), discharged:c.discharged === true,
-    created:c.created || Date.now(), ownerUid:c.ownerUid || me.uid, ownerEmail:c.ownerEmail || me.email, ownerName:s(c.ownerName),
+    created:c.created || Date.now(), createdBy:c.createdBy || me.uid, updatedBy:me.uid, ownerUid:c.ownerUid || me.uid, ownerEmail:c.ownerEmail || me.email, ownerName:s(c.ownerName),
     editedBy:me.email, editedByName:myName(),
     deleted:false, pre:c.pre.map(e => e.iid), post:c.post.map(e => e.iid)
   };
@@ -583,7 +583,7 @@ function fromRemote(path, d, local){
     priority:d.priority || 'low', planned:d.planned !== false && !!d.date, date:d.date || '',
     operated:d.operated === true, opNotes:d.opNotes || '', followUp:d.followUp || '',
     complications:d.complications === true, compText:d.compText || '', discharged:d.discharged === true,
-    created:d.created || Date.now(), ownerUid:d.ownerUid || '', ownerEmail:d.ownerEmail || '', ownerName:d.ownerName || '',
+    created:d.created || Date.now(), createdBy:d.createdBy || '', ownerUid:d.ownerUid || '', ownerEmail:d.ownerEmail || '', ownerName:d.ownerName || '',
     editedBy:d.editedBy || '', editedByName:d.editedByName || '',
     rev:d.updatedAt, remoteRev:d.updatedAt, dirty:false, trashed:d.deleted === true, deletedBy:d.deletedByName || (d.deletedBy ? nameOf(d.deletedBy) : ''), syncedPath:path, remoteExists:true, delImgs:[],
     pre:mergeImgs(local?.pre, d.pre || []), post:mergeImgs(local?.post, d.post || [])
@@ -631,7 +631,7 @@ async function pushCase(c0){
   const data = caseData(c);
   // a deleted case keeps all its data (and images) on the server so the manager can restore it
   await cloud.putCase(path, c.cid, trashed ? {...data, deleted:true, deletedBy:me.email, deletedByName:myName()} : data);
-  if(moved) await cloud.putCase(c.syncedPath, c.cid, {deleted:true, moved:true, ownerUid:c.ownerUid || me.uid, editedBy:me.email});
+  if(moved) await cloud.putCase(c.syncedPath, c.cid, {deleted:true, moved:true, ownerUid:c.ownerUid || me.uid, createdBy:c.createdBy || me.uid, updatedBy:me.uid, editedBy:me.email});
   for(const iid of c.delImgs || []){ try{ await cloud.deleteImage(iid); }catch{} }
   if(trashed && !isMgr()){ await dbDel(c.id); return; }
   const fresh = await dbGet(c.id); if(!fresh) return;

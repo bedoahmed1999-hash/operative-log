@@ -14,23 +14,23 @@ service cloud.firestore {
     function me() {
       return get(/databases/$(database)/documents/users/$(request.auth.uid)).data;
     }
-    // May this person see cases of this team + consultant?
+    // The access model: the manager decides who is on which team, and the team is the unit.
+    function onTeam(team) {
+      return verified() && team in me().teams;
+    }
+    // May this person see and change cases of this team?
     function canViewPath(team, cons) {
-      return isManager()
-        || (verified()
-            && (team in me().teams || (team + '/' + cons) in me().consultants));
+      return isManager() || onTeam(team);
     }
-    // May this person delete or move cases? (the manager, or a consultant for his own cases)
-    function canFullPath(team, cons) {
-      return isManager()
-        || (verified()
-            && me().role == 'consultant'
-            && (team + '/' + cons) in me().consultants);
+    // createdBy belongs to whoever entered the case and never moves after that.
+    function createdByHeld() {
+      return request.resource.data.get('createdBy', '') == resource.data.get('createdBy', '');
     }
-    // May this person discharge cases? (full control, or a specialist on a list he can see)
-    function canDischargePath(team, cons) {
-      return canFullPath(team, cons)
-        || (verified() && me().role == 'specialist' && canViewPath(team, cons));
+    // A case saved before createdBy existed is claimed by the first team member who writes it.
+    function createdByHeldOrClaimed() {
+      return createdByHeld()
+        || (resource.data.get('createdBy', '') == ''
+            && request.resource.data.get('createdBy', '') == request.auth.uid);
     }
 
     // People. Everyone creates their own profile as a plain member with no access.
@@ -47,27 +47,27 @@ service cloud.firestore {
       allow delete: if isManager();
     }
 
-    // Notes for each team: anyone signed in can read them; only the manager can change them.
+    // Notes for each team: everyone signed in may read them, only the manager may change them.
     match /teamNotes/{team} {
       allow read: if verified();
       allow write: if isManager();
     }
 
     // Cases: one folder per team and consultant. Deleted cases stay (marked deleted) so they can be restored.
+    // The app writes a case with setDoc, so every write carries the whole document,
+    // including createdBy and updatedBy.
     match /teams/{team}/consultants/{cons}/cases/{cid} {
-      allow read: if canViewPath(team, cons);
+      // A deleted case is only visible to the manager, who restores it.
+      allow read: if canViewPath(team, cons)
+        && (isManager() || resource.data.get('deleted', false) == false);
       allow create: if canViewPath(team, cons)
-        && (canFullPath(team, cons)
-            || (request.resource.data.get('deleted', false) == false
-                && (request.resource.data.get('discharged', false) == false
-                    || canDischargePath(team, cons))));
+        && request.resource.data.createdBy == request.auth.uid
+        && request.resource.data.updatedBy == request.auth.uid
+        && request.resource.data.get('deleted', false) == false;
+      // Any team member may update any field. createdBy never moves; updatedBy is the writer.
       allow update: if canViewPath(team, cons)
-        && (canFullPath(team, cons)
-            || (resource.data.get('deleted', false) == false
-                && request.resource.data.get('deleted', false) == false
-                && (request.resource.data.get('discharged', false)
-                      == resource.data.get('discharged', false)
-                    || canDischargePath(team, cons))));
+        && request.resource.data.updatedBy == request.auth.uid
+        && createdByHeldOrClaimed();
       allow delete: if false;
     }
 
