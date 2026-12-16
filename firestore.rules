@@ -8,8 +8,9 @@ service cloud.firestore {
         && request.auth.token.email_verified == true
         && request.auth.token.email == 'bedoahmed1999@gmail.com';
     }
+    // No email verification step in the app, so being signed in is enough here.
     function verified() {
-      return request.auth != null && request.auth.token.email_verified == true;
+      return request.auth != null;
     }
     function me() {
       return get(/databases/$(database)/documents/users/$(request.auth.uid)).data;

@@ -523,7 +523,7 @@ async function makeFirebaseCloud(){
   const fdb = fsM.getFirestore(app);
   const T = (p, ms = 25000) => Promise.race([p, new Promise((_, rej) => setTimeout(() => rej(Object.assign(new Error('timeout'), {code:'timeout'})), ms))]);
   const col = path => { const [t, k] = path.split('/'); return fsM.collection(fdb, 'teams', t, 'consultants', k, 'cases'); };
-  const usr = u => u ? {uid:u.uid, email:(u.email || '').toLowerCase(), verified:u.emailVerified === true} : null;
+  const usr = u => u ? {uid:u.uid, email:(u.email || '').toLowerCase(), verified:true} : null;
   const adapter = {
     user: null,
     onAuth(cb){ return authM.onAuthStateChanged(auth, u => { adapter.user = usr(u); cb(adapter.user); }); },
