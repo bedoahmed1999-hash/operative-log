@@ -94,6 +94,8 @@ main{padding:0 0 110px}
 .tag .who{font-weight:400;color:var(--muted);font-size:.72rem}
 .c-reg{font-size:.78rem;color:var(--muted);margin-top:2px}
 .c-ev{font-size:.78rem;color:var(--muted);margin-top:3px}
+.fstamps{margin-top:3px}
+.fstamps span{display:block;font-size:.74rem;font-style:italic;color:var(--muted);line-height:1.35}
 .hist{margin:0;padding-left:20px;font-size:.92rem}
 .hist li{margin:3px 0}
 .hist .who{color:var(--muted);font-size:.86rem}
@@ -432,6 +434,16 @@ function currentName(uid, fallback){
 function nameOfOther(name, ownerUid){    // is this stored name a different person we know about?
   return Object.keys(nameBook).some(uid => uid !== ownerUid && nameBook[uid] === name);
 }
+function myIdentifiers(){                 // names this account may appear under in older data
+  return [me?.email ? nameOf(me.email) : '', myDisplayName, profile?.name].filter(Boolean).map(x => String(x).toLowerCase());
+}
+function looksLikeMe(name){ const n = String(name || '').toLowerCase(); return !!n && myIdentifiers().includes(n); }
+function resolvePerson(name, uid){        // a stored name (plus user id when we have one) shown as the current name
+  const id = uid || aliasBook[name] || '';
+  if(id) return currentName(id, name);
+  if(looksLikeMe(name)) return myName();
+  return name || '';
+}
 function eventUid(c, e){
   if(e.uid) return e.uid;
   if(aliasBook[e.by]) return aliasBook[e.by];
@@ -439,7 +451,7 @@ function eventUid(c, e){
   if(owner && !nameOfOther(e.by, owner)) return owner;
   return '';
 }
-const eventWho = (c, e) => currentName(eventUid(c, e), e.by);
+const eventWho = (c, e) => resolvePerson(e.by, eventUid(c, e));
 
 /* teams, consultants and what this person may see */
 const teamOf = id => TEAMS.find(t => t.id === id);
@@ -470,12 +482,19 @@ const SECTIONS = [['unplanned','Unplanned'], ['planned','Planned'], ['operated',
 const sectionOf = c => isDischarged(c) ? 'discharged' : isComp(c) ? 'complicated' : isOperated(c) ? 'operated' : isPlanned(c) ? 'planned' : 'unplanned';
 const added = c => c.created || c.id || 0;
 const regOf = c => c.created || 0;
-const regBy = c => currentName(c.createdBy || c.ownerUid, c.createdByName || c.ownerName || (c.ownerEmail ? nameOf(c.ownerEmail) : ''));
+const regBy = c => resolvePerson(c.createdByName || c.ownerName || (c.ownerEmail ? nameOf(c.ownerEmail) : ''), c.createdBy || c.ownerUid);
 const EV_LABEL = {created:'Registered', operated:'Operated', complications:'Complications', resolved:'Complications resolved', discharged:'Discharged', reopened:'Discharge undone', edited:'Edited'};
 const evLast = (c, k) => (c.events || []).filter(e => e.k === k).slice(-1)[0];
 const evTag = (c, k, label) => { const e = evLast(c, k); return `<span class="tag st">${label}${e ? ` <span class="who">(${esc(eventWho(c, e))} ${dmy(e.at)})</span>` : ''}</span>`; };
 const evLine = (c, e) => `${EV_LABEL[e.k] || e.k} (${esc(eventWho(c, e))} ${dmy(e.at)})`;
 const lastEv = c => (c.events || []).slice(-1)[0] || null;
+/* Who entered each field, and when: the field's own little history, oldest first. */
+const FIELD_KEYS = ['name','age','contact','history','diagnosis','procedure','date','team','consultant','priority','opNotes','followUp','compText','operated','complications','discharged','pre','post'];
+function fieldStampsHTML(c, k){
+  const list = (c.fieldStamps && c.fieldStamps[k]) || [];
+  if(!list.length) return '';
+  return `<div class="fstamps">${list.map(e => `<span>${esc(resolvePerson(e.by, e.uid))} · ${dmy(e.at)} ${hhmm(e.at)}</span>`).join('')}</div>`;
+}
 const sortKey = c => isPlanned(c) ? parts(c.date).getTime() : added(c);
 const byKey = (a, b) => sortKey(a) - sortKey(b) || added(a) - added(b) || (a.id || 0) - (b.id || 0);
 const PHONE_SVG = '<svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6.6 10.8a15.1 15.1 0 006.6 6.6l2.2-2.2a1 1 0 011-.25 11.4 11.4 0 003.6.6 1 1 0 011 1V20a1 1 0 01-1 1A17 17 0 013 4a1 1 0 011-1h3.5a1 1 0 011 1c0 1.25.2 2.45.6 3.6a1 1 0 01-.25 1z"/></svg>';
@@ -618,6 +637,7 @@ const caseData = c => {
     created:c.created || Date.now(), createdBy:c.createdBy || me.uid, createdByName:c.createdByName || c.ownerName || myName(), updatedBy:me.uid, ownerUid:c.ownerUid || me.uid, ownerEmail:c.ownerEmail || me.email, ownerName:s(c.ownerName),
     editedBy:me.email, editedByUid:me.uid, editedByName:myName(),
     events:(c.events || []).slice(-60),
+    fieldStamps:c.fieldStamps || {},
     deleted:false, pre:c.pre.map(e => e.iid), post:c.post.map(e => e.iid)
   };
 };
@@ -634,7 +654,8 @@ function fromRemote(path, d, local){
     operated:d.operated === true, opNotes:d.opNotes || '', followUp:d.followUp || '',
     complications:d.complications === true, compText:d.compText || '', discharged:d.discharged === true,
     created:d.created || Date.now(), createdBy:d.createdBy || '', createdByName:d.createdByName || '',
-    events:(Array.isArray(d.events) && d.events.length ? d.events.map(e => ({k:String(e.k || 'edited'), by:String(e.by || ''), at:Number(e.at) || 0})).filter(e => e.at) : (local?.events || [])), ownerUid:d.ownerUid || '', ownerEmail:d.ownerEmail || '', ownerName:d.ownerName || '',
+    events:(Array.isArray(d.events) && d.events.length ? d.events.map(e => ({k:String(e.k || 'edited'), by:String(e.by || ''), uid:String(e.uid || ''), at:Number(e.at) || 0})).filter(e => e.at) : (local?.events || [])),
+    fieldStamps:(d.fieldStamps && typeof d.fieldStamps === 'object') ? d.fieldStamps : (local?.fieldStamps || {}), ownerUid:d.ownerUid || '', ownerEmail:d.ownerEmail || '', ownerName:d.ownerName || '',
     editedBy:d.editedBy || '', editedByUid:d.editedByUid || '', editedByName:d.editedByName || '',
     rev:d.updatedAt, remoteRev:d.updatedAt, dirty:false, trashed:d.deleted === true, deletedBy:d.deletedByName || (d.deletedBy ? nameOf(d.deletedBy) : ''), syncedPath:path, remoteExists:true, delImgs:[],
     pre:mergeImgs(local?.pre, d.pre || []), post:mergeImgs(local?.post, d.post || [])
@@ -664,7 +685,7 @@ async function applyRemote(path, d, byCid, quiet){
   let note = null;
   if(newer && !quiet && d.editedBy && d.editedBy !== me.email){
     rec.unseen = true;
-    rec.upd = {by: currentName(d.editedByUid, d.editedByName || nameOf(d.editedBy)), at: d.updatedAt, isNew: !local};
+    rec.upd = {by: resolvePerson(d.editedByName || nameOf(d.editedBy), d.editedByUid), at: d.updatedAt, isNew: !local};
     note = {case: rec.name, by: rec.upd.by};
   }
   rec.id = await dbPut(rec); byCid.set(rec.cid, rec);
@@ -1063,6 +1084,17 @@ async function saveCase(){
     syncedPath: prev?.syncedPath || null, remoteExists: prev?.remoteExists || false,
     delImgs: [...(prev?.delImgs || []), ...form.removed]
   };
+  const stamps = JSON.parse(JSON.stringify(prev?.fieldStamps || {}));
+  const fieldSig = (o, k) => (k === 'pre' || k === 'post') ? String((o[k] || []).length) : String(o[k] ?? '');
+  const blank = v => v === '' || v === '0' || v === 'false';
+  for(const k of FIELD_KEYS){
+    const now = fieldSig(rec, k);
+    if(prev && fieldSig(prev, k) === now) continue;          // untouched: the field keeps the stamp it had
+    if(!prev && blank(now)) continue;                        // a new case only stamps the fields he filled in
+    const list = Array.isArray(stamps[k]) ? stamps[k] : [];
+    stamps[k] = [...list, {by, uid: me ? me.uid : '', at}].slice(-6);
+  }
+  rec.fieldStamps = stamps;
   if(form.id) rec.id = form.id;
   if(prev && events.length === (prev.events || []).length){          // nothing changed in the status: note the edit itself
     const keys = ['name','age','contact','history','diagnosis','procedure','team','consultant','priority','date','opNotes','followUp','compText','planned','operated','complications','discharged'];
@@ -1084,38 +1116,39 @@ async function showDetail(id, push = true){
   const c = await dbGet(id); if(!c) return;
   freePool(detailUrls);
   const p = prioOf(c), op = isOperated(c), comp = isComp(c), dis = isDischarged(c), synced = !!pathOf(c);
-  const grid = (arr, label) => arr?.length
-    ? `<div class="imgs"><h3>${label}</h3><div class="thumbs">${arr.map((e, i) => e.blob
+  const grid = (arr, label, stamp = '') => arr?.length
+    ? `<div class="imgs"><h3>${label}</h3>${stamp}<div class="thumbs">${arr.map((e, i) => e.blob
         ? `<button class="th" data-k="${label}" data-i="${i}" aria-label="${label} image ${i+1}"><img alt=""></button>`
         : `<div class="th ph">Waiting to download</div>`).join('')}</div></div>`
-    : `<div class="imgs"><h3>${label}</h3><div class="c-dx">No images added</div></div>`;
+    : `<div class="imgs"><h3>${label}</h3>${stamp}<div class="c-dx">No images added</div></div>`;
   const tel = (c.contact || '').replace(/[^\d+]/g, '');
   const chips = [op && evTag(c, 'operated', 'Operated'), comp && evTag(c, 'complications', 'Complications'), dis && evTag(c, 'discharged', 'Discharged')].filter(Boolean).join('');
   const upd = c.unseen && c.upd ? c.upd : null;
+  const fs = k => fieldStampsHTML(c, k);
   $('detailBody').innerHTML = `
     ${upd ? `<div class="upd">${updText(upd)}</div>` : ''}
     <div class="d-top p-${p}"><h3 class="d-name">${esc(c.name)}</h3><span class="d-pr">${PR_LABEL[p]}</span></div>
+    ${fs('name')}
     ${chips ? `<div class="d-chips">${chips}</div>` : ''}
     <dl>
-      <div><dt>Age</dt><dd>${c.age !== '' && c.age != null ? esc(c.age) + ' years' : '—'}</dd></div>
-      <div><dt>Contact number</dt><dd>${c.contact ? `<a href="tel:${esc(tel)}">${esc(c.contact)}</a>` : '—'}</dd></div>
-      <div><dt>Date of operation</dt><dd>${isPlanned(c) ? longDate(c.date) : 'Not planned'}</dd></div>
-      <div><dt>Registered</dt><dd>${regOf(c) ? dmy(regOf(c)) : '—'}${regBy(c) ? ` · ${esc(regBy(c))}` : ''}</dd></div>
-      <div><dt>Past history</dt><dd>${esc(c.history) || '—'}</dd></div>
-      <div><dt>Diagnosis</dt><dd>${esc(c.diagnosis) || '—'}</dd></div>
-      <div><dt>Procedure</dt><dd>${esc(c.procedure) || '—'}</dd></div>
-      <div><dt>Team</dt><dd>${synced ? esc(teamOf(c.team)?.name || c.team) : 'On this phone only (not shared)'}</dd></div>
-      ${synced ? `<div><dt>Consultant</dt><dd>${esc(consName(c.team, c.consultant))}</dd></div>` : ''}
-      ${op ? `<div><dt>Operative notes</dt><dd>${esc(c.opNotes) || '—'}</dd></div>
-      <div><dt>Post-operative follow up</dt><dd>${esc(c.followUp) || '—'}</dd></div>` : ''}
-      ${comp ? `<div><dt>Complications</dt><dd>${esc(c.compText) || '—'}</dd></div>` : ''}
-      ${dis ? `<div><dt>Status</dt><dd>${comp ? 'Complications resolved / Discharged' : 'Discharged'}</dd></div>` : ''}
-      ${synced && c.ownerEmail ? `<div><dt>Added by</dt><dd>${esc(c.ownerName || nameOf(c.ownerEmail))}</dd></div>
-      <div><dt>Last updated</dt><dd>${esc(c.editedByName || nameOf(c.editedBy))} · ${whenStr(c.remoteRev || c.rev)}</dd></div>` : ''}
+      <div><dt>Age</dt><dd>${c.age !== '' && c.age != null ? esc(c.age) + ' years' : '—'}</dd>${fs('age')}</div>
+      <div><dt>Contact number</dt><dd>${c.contact ? `<a href="tel:${esc(tel)}">${esc(c.contact)}</a>` : '—'}</dd>${fs('contact')}</div>
+      <div><dt>Date of operation</dt><dd>${isPlanned(c) ? longDate(c.date) : 'Not planned'}</dd>${fs('date')}</div>
+      <div><dt>Past history</dt><dd>${esc(c.history) || '—'}</dd>${fs('history')}</div>
+      <div><dt>Diagnosis</dt><dd>${esc(c.diagnosis) || '—'}</dd>${fs('diagnosis')}</div>
+      <div><dt>Procedure</dt><dd>${esc(c.procedure) || '—'}</dd>${fs('procedure')}</div>
+      <div><dt>Team</dt><dd>${synced ? esc(teamOf(c.team)?.name || c.team) : 'On this phone only (not shared)'}</dd>${fs('team')}</div>
+      ${synced ? `<div><dt>Consultant</dt><dd>${esc(consName(c.team, c.consultant))}</dd>${fs('consultant')}</div>` : ''}
+      ${op ? `<div><dt>Operative notes</dt><dd>${esc(c.opNotes) || '—'}</dd>${fs('opNotes')}</div>
+      <div><dt>Post-operative follow up</dt><dd>${esc(c.followUp) || '—'}</dd>${fs('followUp')}</div>` : ''}
+      ${comp ? `<div><dt>Complications</dt><dd>${esc(c.compText) || '—'}</dd>${fs('compText')}</div>` : ''}
+      ${dis ? `<div><dt>Status</dt><dd>${comp ? 'Complications resolved / Discharged' : 'Discharged'}</dd>${fs('discharged')}</div>` : ''}
+      ${(regBy(c) || regOf(c)) ? `<div><dt>Added by</dt><dd>${esc(regBy(c) || 'This phone')}${regOf(c) ? ` · ${dmy(regOf(c))}` : ''}</dd></div>` : ''}
+      ${synced && c.ownerEmail ? `<div><dt>Last updated</dt><dd>${esc(resolvePerson(c.editedByName || nameOf(c.editedBy), c.editedByUid))} · ${whenStr(c.remoteRev || c.rev)}</dd></div>` : ''}
     </dl>
     ${(c.events || []).length ? `<div class="imgs"><h3>History</h3><ul class="hist">${[...c.events].reverse().map(e => `<li>${esc(EV_LABEL[e.k] || e.k)} <span class="who">(${esc(eventWho(c, e))} ${dmy(e.at)}${e.at ? ' ' + hhmm(e.at) : ''})</span></li>`).join('')}</ul></div>` : ''}
-    ${grid(c.pre, 'Pre-op imaging')}
-    ${op ? grid(c.post, 'Post-op imaging') : ''}
+    ${grid(c.pre, 'Pre-op imaging', fs('pre'))}
+    ${op ? grid(c.post, 'Post-op imaging', fs('post')) : ''}
     ${c.team ? notesFor(c.team, true, true) : ''}
     <div class="actions"><button class="btn primary" id="editBtn">Edit case</button>${canFullCase(c) ? '<button class="btn danger" id="delBtn">Delete case</button>' : ''}</div>`;
   $('detailBody').querySelectorAll('button.th').forEach(t => {
