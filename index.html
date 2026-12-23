@@ -48,8 +48,8 @@ h1{margin:0;font-size:1.4rem;font-weight:800;letter-spacing:.01em}
 .filters.one{grid-template-columns:1fr}
 .filters select{width:100%;padding:8px 10px;border-radius:10px;border:1px solid rgba(255,255,255,.3);background:rgba(255,255,255,.12);color:#fff;font-weight:700;font-size:.86rem;min-width:0}
 .filters select option,.filters select optgroup{color:#11202a;background:#fff}
-.cats{display:grid;grid-template-columns:repeat(4,1fr);gap:5px;margin-top:9px}
-.ctab{position:relative;padding:6px 2px 5px;border-radius:10px;border:1px solid rgba(255,255,255,.3);background:transparent;color:#fff;font-weight:700;font-size:.74rem;line-height:1.15;cursor:pointer;text-align:center;min-width:0}
+.cats{display:grid;grid-template-columns:repeat(5,1fr);gap:3px;margin:9px -8px 0}
+.ctab{position:relative;padding:5px 0 4px;border-radius:10px;border:1px solid rgba(255,255,255,.3);background:transparent;color:#fff;font-weight:700;font-size:clamp(.5rem,2.4vw,.58rem);letter-spacing:-.1px;line-height:1.15;cursor:pointer;text-align:center;min-width:0;overflow-wrap:anywhere}
 .ctab small{display:block;font-size:.95rem;font-weight:800;margin-top:1px}
 .ctab[aria-selected=true]{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
 .bd{display:inline-flex;align-items:center;justify-content:center;min-width:19px;height:19px;padding:0 5px;border-radius:999px;background:#1e88e5;color:#fff;font-size:.7rem;font-weight:800;line-height:1;box-shadow:0 0 0 2px var(--banner)}
@@ -91,6 +91,11 @@ main{padding:0 0 110px}
 .tag{font-size:.75rem;padding:2px 8px;border-radius:999px;background:rgba(127,127,127,.2);color:var(--ink);display:inline-flex;align-items:center;gap:4px}
 .tag.pr{background:var(--bar);color:var(--on);font-weight:700}
 .tag.st{background:transparent;border:1px solid var(--muted);font-weight:600}
+.tag .who{font-weight:400;color:var(--muted);font-size:.72rem}
+.c-reg{font-size:.78rem;color:var(--muted);margin-top:2px}
+.hist{margin:0;padding-left:20px;font-size:.92rem}
+.hist li{margin:3px 0}
+.hist .who{color:var(--muted);font-size:.86rem}
 .empty{padding:48px 28px;text-align:center;color:var(--muted)}
 .empty b{display:block;color:var(--ink);font-size:1.1rem;margin-bottom:6px}
 .empty .btn{margin-top:14px}
@@ -348,6 +353,8 @@ const TEAMS = [
   {id:'trauma', name:'Trauma team', consultants:[{id:'ramy', name:'Dr Ramy'}, {id:'nael', name:'Dr Nael'}, {id:'tarek', name:'Dr Tarek'}]}
 ];
 const ROLES = {manager:'Manager', consultant:'Consultant', specialist:'Specialist', fellow:'Fellow', member:'Member'};
+// Pre-filled when a new case is opened. The team id, consultant id and priority below are the real ones in TEAMS / PR_LABEL.
+const NEW_CASE_DEFAULTS = {team:'spine', consultant:'mostafa-kandeel', priority:'low'};
 
 /* ---------- local storage (IndexedDB, on this device) ---------- */
 const STORE = 'cases', META = 'meta';
@@ -392,12 +399,13 @@ function whenStr(ms){
   const same = (a, b) => a.toDateString() === b.toDateString(), t = hhmm(ms);
   return same(d, n) ? `today ${t}` : same(d, y) ? `yesterday ${t}` : `${d.getDate()} ${MON[d.getMonth()]} ${t}`;
 }
+const dmy = ms => { if(!ms) return ''; const d = new Date(ms); return `${String(d.getDate()).padStart(2,'0')}/${String(d.getMonth()+1).padStart(2,'0')}/${String(d.getFullYear()).slice(-2)}`; };
 function mkUrl(b, pool){ const u = URL.createObjectURL(b); pool.push(u); return u; }
 function freePool(pool){ pool.forEach(u => URL.revokeObjectURL(u)); pool.length = 0; }
 const uuid = () => (crypto.randomUUID ? crypto.randomUUID() : 'id-' + Date.now().toString(36) + Math.random().toString(36).slice(2, 12));
 const imgEntry = blob => ({iid: uuid(), blob, up: false});
 const nameOf = e => (e || '').split('@')[0] || 'team member';
-const myName = () => myDisplayName || nameOf(me?.email);
+const myName = () => myDisplayName || profile?.name || nameOf(me?.email);
 
 /* teams, consultants and what this person may see */
 const teamOf = id => TEAMS.find(t => t.id === id);
@@ -424,9 +432,14 @@ const isPlanned = c => c.planned !== false && !!c.date;
 const isOperated = c => c.operated === true || (c.operated === undefined && (c.post?.length || 0) > 0);
 const isComp = c => isOperated(c) && c.complications === true;
 const isDischarged = c => isOperated(c) && c.discharged === true;
-const SECTIONS = [['unplanned','Unplanned'], ['planned','Planned'], ['complicated','Complicated'], ['discharged','Discharged']];
-const sectionOf = c => isDischarged(c) ? 'discharged' : isComp(c) ? 'complicated' : isPlanned(c) ? 'planned' : 'unplanned';
+const SECTIONS = [['unplanned','Unplanned'], ['planned','Planned'], ['operated','Operated'], ['complicated','Complicated'], ['discharged','Discharged']];
+const sectionOf = c => isDischarged(c) ? 'discharged' : isComp(c) ? 'complicated' : isOperated(c) ? 'operated' : isPlanned(c) ? 'planned' : 'unplanned';
 const added = c => c.created || c.id || 0;
+const regOf = c => c.created || 0;
+const regBy = c => c.createdByName || c.ownerName || (c.ownerEmail ? nameOf(c.ownerEmail) : '');
+const EV_LABEL = {created:'Registered', operated:'Operated', complications:'Complications', resolved:'Complications resolved', discharged:'Discharged', reopened:'Discharge undone', edited:'Edited'};
+const evLast = (c, k) => (c.events || []).filter(e => e.k === k).slice(-1)[0];
+const evTag = (c, k, label) => { const e = evLast(c, k); return `<span class="tag st">${label}${e ? ` <span class="who">(${esc(e.by)} ${dmy(e.at)})</span>` : ''}</span>`; };
 const sortKey = c => isPlanned(c) ? parts(c.date).getTime() : added(c);
 const byKey = (a, b) => sortKey(a) - sortKey(b) || added(a) - added(b) || (a.id || 0) - (b.id || 0);
 const PHONE_SVG = '<svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6.6 10.8a15.1 15.1 0 006.6 6.6l2.2-2.2a1 1 0 011-.25 11.4 11.4 0 003.6.6 1 1 0 011 1V20a1 1 0 01-1 1A17 17 0 013 4a1 1 0 011-1h3.5a1 1 0 011 1c0 1.25.2 2.45.6 3.6a1 1 0 01-.25 1z"/></svg>';
@@ -566,8 +579,9 @@ const caseData = c => {
     priority:prioOf(c), planned:isPlanned(c), date:s(c.date),
     operated:isOperated(c), opNotes:s(c.opNotes), followUp:s(c.followUp),
     complications:c.complications === true, compText:s(c.compText), discharged:c.discharged === true,
-    created:c.created || Date.now(), createdBy:c.createdBy || me.uid, updatedBy:me.uid, ownerUid:c.ownerUid || me.uid, ownerEmail:c.ownerEmail || me.email, ownerName:s(c.ownerName),
+    created:c.created || Date.now(), createdBy:c.createdBy || me.uid, createdByName:c.createdByName || c.ownerName || myName(), updatedBy:me.uid, ownerUid:c.ownerUid || me.uid, ownerEmail:c.ownerEmail || me.email, ownerName:s(c.ownerName),
     editedBy:me.email, editedByName:myName(),
+    events:(c.events || []).slice(-60),
     deleted:false, pre:c.pre.map(e => e.iid), post:c.post.map(e => e.iid)
   };
 };
@@ -583,7 +597,8 @@ function fromRemote(path, d, local){
     priority:d.priority || 'low', planned:d.planned !== false && !!d.date, date:d.date || '',
     operated:d.operated === true, opNotes:d.opNotes || '', followUp:d.followUp || '',
     complications:d.complications === true, compText:d.compText || '', discharged:d.discharged === true,
-    created:d.created || Date.now(), createdBy:d.createdBy || '', ownerUid:d.ownerUid || '', ownerEmail:d.ownerEmail || '', ownerName:d.ownerName || '',
+    created:d.created || Date.now(), createdBy:d.createdBy || '', createdByName:d.createdByName || '',
+    events:(Array.isArray(d.events) && d.events.length ? d.events.map(e => ({k:String(e.k || 'edited'), by:String(e.by || ''), at:Number(e.at) || 0})).filter(e => e.at) : (local?.events || [])), ownerUid:d.ownerUid || '', ownerEmail:d.ownerEmail || '', ownerName:d.ownerName || '',
     editedBy:d.editedBy || '', editedByName:d.editedByName || '',
     rev:d.updatedAt, remoteRev:d.updatedAt, dirty:false, trashed:d.deleted === true, deletedBy:d.deletedByName || (d.deletedBy ? nameOf(d.deletedBy) : ''), syncedPath:path, remoteExists:true, delImgs:[],
     pre:mergeImgs(local?.pre, d.pre || []), post:mergeImgs(local?.post, d.post || [])
@@ -678,6 +693,7 @@ async function loadProfile(){
   const changed = profile && key(profile) !== key(next);
   profile = next;
   await metaSet('profile:' + me.uid, profile);
+  if(!myDisplayName && next.name){ myDisplayName = next.name; await metaSet('name:' + me.uid, myDisplayName); }
   for(const c of await dbAll()){                            // a person who lost access no longer keeps those cases on the phone
     if(pathOf(c) && !c.dirty && c.remoteExists && !allowedPath(pathOf(c))) await dbDel(c.id);
   }
@@ -765,15 +781,16 @@ function cardHTML(c){
     <div class="date">${planned ? `<b>${d.getDate()}</b><span>${MON[d.getMonth()]} ${d.getFullYear()}</span>` : `<span class="np">Not<br>planned</span>`}</div>
     <div>
       <div class="c-name">${esc(c.name)}${c.age !== '' && c.age != null ? ` <span class="c-age">${esc(c.age)} y</span>` : ''}</div>
+      <div class="c-reg">${regBy(c) ? `Added by ${esc(regBy(c))}` : 'Registered'}${regOf(c) ? ` · ${dmy(regOf(c))}` : ''}</div>
       ${c.procedure ? `<div class="c-proc">${esc(c.procedure)}</div>` : ''}
       ${c.diagnosis ? `<div class="c-dx">${esc(c.diagnosis)}</div>` : ''}
       ${isComp(c) && c.compText ? `<div class="c-comp">Complication: ${esc(c.compText)}</div>` : ''}
       <div class="c-meta">
         <span class="tag pr">${PR_LABEL[p]}</span>
         ${c.contact ? `<span class="tag">${PHONE_SVG}${esc(c.contact)}</span>` : ''}
-        ${op ? `<span class="tag st">Operated</span>` : ''}
-        ${isComp(c) ? `<span class="tag st">Complications</span>` : ''}
-        ${isDischarged(c) ? `<span class="tag st">Discharged</span>` : ''}
+        ${op ? evTag(c, 'operated', 'Operated') : ''}
+        ${isComp(c) ? evTag(c, 'complications', 'Complications') : ''}
+        ${isDischarged(c) ? evTag(c, 'discharged', 'Discharged') : ''}
         ${pathOf(c) ? `<span class="tag">${esc(teamShort(c.team))} · ${esc(consName(c.team, c.consultant))}</span>` : `<span class="tag">On this phone only</span>`}
         ${c.pre?.length ? `<span class="tag">Pre ${c.pre.length}</span>` : ''}
         ${op && c.post?.length ? `<span class="tag">Post ${c.post.length}</span>` : ''}
@@ -813,6 +830,7 @@ function renderTabs(){
   }).join('');
 }
 const CAT_HINT = {unplanned:'Cases without a date of operation appear here.', planned:'Cases with a date of operation appear here.',
+  operated:'Operated cases that are not discharged yet appear here.',
   complicated:'Operated cases with complications appear here.', discharged:'Cases marked Complications resolved / Discharged appear here.'};
 function emptyAll(){
   if(me && !me.verified) return `<div class="empty"><b>Verify your email</b>Open the email we sent you and tap the link, then tap here.<br><button class="btn primary" id="goSignin">Continue</button></div>`;
@@ -915,10 +933,12 @@ function openForm(c){
   $('fTeam').innerHTML = (synced ? '' : (teams.length ? `<option value="">Choose team…</option>` : '')) + teams.map(t => `<option value="${t.id}">${esc(t.name)}</option>`).join('')
     + (synced ? '' : `<option value="local">Keep on this phone only</option>`);
   let team = c ? (c.team || 'local') : (teams.length ? '' : 'local'), cons = c?.consultant || '';
-  if(!c){
+  if(!c){                                                   // a new case starts with his usual team, consultant and priority
     if(viewTeam !== 'all' && viewTeam !== 'local' && teams.some(t => t.id === viewTeam)) team = viewTeam;
+    else if(teams.some(t => t.id === NEW_CASE_DEFAULTS.team)) team = NEW_CASE_DEFAULTS.team;
     else if(teams.length === 1) team = teams[0].id;
     if(viewCons !== 'all' && team && viewCons.startsWith(team + '/')) cons = viewCons.split('/')[1];
+    else if(team === NEW_CASE_DEFAULTS.team && allowedPath(team + '/' + NEW_CASE_DEFAULTS.consultant)) cons = NEW_CASE_DEFAULTS.consultant;
   }
   $('fTeam').value = team;
   fillCons(cons);
@@ -927,7 +947,7 @@ function openForm(c){
   $('teamHint').textContent = !teams.length
     ? (me ? 'You are not on a team yet. Cases stay on this phone until the manager adds you.' : 'Sign in to share cases with your team. Until then cases stay on this phone.')
     : lock ? 'Only the consultant or the manager can move a case to another team.' : 'The case is shared automatically with the people assigned to this team and consultant.';
-  const p = c ? prioOf(c) : '';
+  const p = c ? prioOf(c) : NEW_CASE_DEFAULTS.priority;
   document.querySelectorAll('input[name=prio]').forEach(r => r.checked = r.value === p);
   $('fPlanned').checked = c ? isPlanned(c) : false;
   $('fDate').value = c?.date || '';
@@ -970,6 +990,17 @@ async function saveCase(){
   if(path && discharged && !canDischargePath(path) && !(prev && prev.discharged === true && pathOf(prev) === path)){
     toast('Only a specialist, the consultant or the manager can discharge a case'); return;
   }
+  const at = Date.now(), by = me ? myName() : (myDisplayName || 'This phone');
+  const events = [...(prev?.events || [])];
+  const addEv = k => events.push({k, by, at});
+  if(!prev) addEv('created');
+  else{
+    if(!isOperated(prev) && operated) addEv('operated');
+    if(!isComp(prev) && operated && $('fComp').checked) addEv('complications');
+    if(prev.complications === true && !(operated && $('fComp').checked)) addEv('resolved');
+    if(prev.discharged !== true && discharged) addEv('discharged');
+    if(prev.discharged === true && !discharged) addEv('reopened');
+  }
   const rec = {
     name, age: $('fAge').value.trim(), contact: $('fPhone').value.trim(), history: $('fHx').value.trim(),
     diagnosis: $('fDx').value.trim(), procedure: $('fProc').value.trim(),
@@ -980,6 +1011,8 @@ async function saveCase(){
     discharged,
     pre: form.pre, post: form.post,
     created: prev?.created || Date.now(), updated: Date.now(),
+    createdByName: prev ? (prev.createdByName || prev.ownerName || '') : (me ? myName() : ''),
+    events,
     cid: prev?.cid || uuid(),
     ownerUid: prev ? (prev.ownerUid || '') : (me?.uid || ''), ownerEmail: prev ? (prev.ownerEmail || '') : (me?.email || ''),
     ownerName: prev ? (prev.ownerName || '') : (me ? myName() : ''),
@@ -990,6 +1023,12 @@ async function saveCase(){
     delImgs: [...(prev?.delImgs || []), ...form.removed]
   };
   if(form.id) rec.id = form.id;
+  if(prev && events.length === (prev.events || []).length){          // nothing changed in the status: note the edit itself
+    const keys = ['name','age','contact','history','diagnosis','procedure','team','consultant','priority','date','opNotes','followUp','compText','planned','operated','complications','discharged'];
+    const differs = keys.some(k => String(prev[k] ?? '') !== String(rec[k] ?? ''))
+      || (prev.pre || []).length !== rec.pre.length || (prev.post || []).length !== rec.post.length;
+    if(differs) rec.events = [...events, {k:'edited', by, at}].slice(-60);
+  }
   const id = await dbPut(rec);
   const detailOpen = !$('detailSheet').hidden;
   closeForm();
@@ -1010,7 +1049,7 @@ async function showDetail(id){
         : `<div class="th ph">Waiting to download</div>`).join('')}</div></div>`
     : `<div class="imgs"><h3>${label}</h3><div class="c-dx">No images added</div></div>`;
   const tel = (c.contact || '').replace(/[^\d+]/g, '');
-  const chips = [op && 'Operated', comp && 'Complications', dis && 'Discharged'].filter(Boolean).map(t => `<span class="tag st">${t}</span>`).join('');
+  const chips = [op && evTag(c, 'operated', 'Operated'), comp && evTag(c, 'complications', 'Complications'), dis && evTag(c, 'discharged', 'Discharged')].filter(Boolean).join('');
   const upd = c.unseen && c.upd ? c.upd : null;
   $('detailBody').innerHTML = `
     ${upd ? `<div class="upd">${updText(upd)}</div>` : ''}
@@ -1020,6 +1059,7 @@ async function showDetail(id){
       <div><dt>Age</dt><dd>${c.age !== '' && c.age != null ? esc(c.age) + ' years' : '—'}</dd></div>
       <div><dt>Contact number</dt><dd>${c.contact ? `<a href="tel:${esc(tel)}">${esc(c.contact)}</a>` : '—'}</dd></div>
       <div><dt>Date of operation</dt><dd>${isPlanned(c) ? longDate(c.date) : 'Not planned'}</dd></div>
+      <div><dt>Registered</dt><dd>${regOf(c) ? dmy(regOf(c)) : '—'}${regBy(c) ? ` · ${esc(regBy(c))}` : ''}</dd></div>
       <div><dt>Past history</dt><dd>${esc(c.history) || '—'}</dd></div>
       <div><dt>Diagnosis</dt><dd>${esc(c.diagnosis) || '—'}</dd></div>
       <div><dt>Procedure</dt><dd>${esc(c.procedure) || '—'}</dd></div>
@@ -1032,6 +1072,7 @@ async function showDetail(id){
       ${synced && c.ownerEmail ? `<div><dt>Added by</dt><dd>${esc(c.ownerName || nameOf(c.ownerEmail))}</dd></div>
       <div><dt>Last updated</dt><dd>${esc(c.editedByName || nameOf(c.editedBy))} · ${whenStr(c.remoteRev || c.rev)}</dd></div>` : ''}
     </dl>
+    ${(c.events || []).length ? `<div class="imgs"><h3>History</h3><ul class="hist">${[...c.events].reverse().map(e => `<li>${esc(EV_LABEL[e.k] || e.k)} <span class="who">(${esc(e.by)} ${dmy(e.at)}${e.at ? ' ' + hhmm(e.at) : ''})</span></li>`).join('')}</ul></div>` : ''}
     ${grid(c.pre, 'Pre-op imaging')}
     ${op ? grid(c.post, 'Post-op imaging') : ''}
     ${c.team ? notesFor(c.team, true, true) : ''}
@@ -1125,6 +1166,7 @@ function renderAcct(){
       ${sync.teamErr ? `<div><dt>Some lists</dt><dd>${esc(sync.teamErr)}</dd></div>` : ''}
     </dl>
     <label class="f">Your name (shown on updates)<input id="aName" value="${esc(myDisplayName)}" placeholder="${esc(nameOf(me.email))}" autocomplete="name"></label>
+    <div class="hint">This name appears next to every case you add, edit, operate or discharge.</div>
     <button class="btn" id="aNameSave">Save name</button>
     <button class="btn primary" id="aSync">Sync now</button>
     ${isMgr() ? '<button class="btn" id="aAdmin">Manage team</button>' : ''}
@@ -1306,12 +1348,12 @@ async function restore(file){
 function csv(){
   const q = v => `"${String(v ?? '').replace(/"/g, '""')}"`;
   const label = Object.fromEntries(SECTIONS), order = SECTIONS.map(x => x[0]);
-  const rows = [['Section','Team','Consultant','Date of operation','Name','Age','Contact number','Priority','Past history','Diagnosis','Procedure','Operated','Operative notes','Post-operative follow up','Complications','Discharged','Pre-op images','Post-op images'].map(q).join(',')];
+  const rows = [['Section','Team','Consultant','Date of operation','Name','Age','Contact number','Priority','Past history','Diagnosis','Procedure','Operated','Operative notes','Post-operative follow up','Complications','Discharged','Pre-op images','Post-op images','Registered','Added by'].map(q).join(',')];
   cases.filter(inView)
     .sort((a, b) => order.indexOf(sectionOf(a)) - order.indexOf(sectionOf(b)) || byKey(a, b)).forEach(c =>
     rows.push([label[sectionOf(c)], pathOf(c) ? teamOf(c.team)?.name : 'On this phone only', pathOf(c) ? consName(c.team, c.consultant) : '', isPlanned(c) ? c.date : 'Not planned', c.name, c.age, c.contact, PR_LABEL[prioOf(c)], c.history, c.diagnosis, c.procedure,
       isOperated(c) ? 'Yes' : 'No', c.opNotes, c.followUp, isComp(c) ? (c.compText || 'Yes') : '', isDischarged(c) ? 'Yes' : 'No',
-      c.pre?.length||0, isOperated(c) ? (c.post?.length||0) : 0].map(q).join(',')));
+      c.pre?.length||0, isOperated(c) ? (c.post?.length||0) : 0, regOf(c) ? dmy(regOf(c)) : '', regBy(c)].map(q).join(',')));
   download(new Blob(['\ufeff' + rows.join('\n')], {type:'text/csv'}), `operative-list-${today()}.csv`);
 }
 
