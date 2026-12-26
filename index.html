@@ -1549,12 +1549,12 @@ const isPlanned = c => c.planned !== false && !!c.date;
 const isOperated = c => c.operated === true || (c.operated === undefined && (c.post?.length || 0) > 0);
 const isComp = c => isOperated(c) && c.complications === true;
 const isDischarged = c => isOperated(c) && c.discharged === true;
-const SECTIONS = [['unplanned','Unplanned'], ['planned','Planned'], ['operated','Operated'], ['complicated','Complicated'], ['discharged','Discharged']];
+const SECTIONS = [['unplanned','Unplanned'], ['planned','Planned'], ['operated','Operated'], ['discharged','Discharged'], ['complicated','Complicated']];
 const sectionOf = c => isDischarged(c) ? 'discharged' : isComp(c) ? 'complicated' : isOperated(c) ? 'operated' : isPlanned(c) ? 'planned' : 'unplanned';
 const added = c => c.created || c.id || 0;
 const regOf = c => c.created || 0;
 const regBy = c => resolvePerson(c.createdByName || c.ownerName || (c.ownerEmail ? nameOf(c.ownerEmail) : ''), c.createdBy || c.ownerUid);
-const EV_LABEL = {created:'Registered', operated:'Operated', complications:'Complications', resolved:'Complications resolved', discharged:'Discharged', reopened:'Discharge undone', edited:'Edited'};
+const EV_LABEL = {created:'Registered', planned:'Planned', operated:'Operated', complications:'Complicated', observed:'Observed', resolved:'Complications resolved', discharged:'Discharged', reopened:'Discharge undone', edited:'Edited'};
 const evLast = (c, k) => (c.events || []).filter(e => e.k === k).slice(-1)[0];
 const evTag = (c, k, label) => { const e = evLast(c, k); return `<span class="tag st">${label}${e ? ` <span class="who">(${esc(eventWho(c, e))} ${dmy(e.at)})</span>` : ''}</span>`; };
 const evLine = (c, e) => `${EV_LABEL[e.k] || e.k} (${esc(eventWho(c, e))} ${dmy(e.at)})`;
@@ -1595,7 +1595,7 @@ function renderNotes(){                                  // notes of the team be
   const single = viewTeam !== 'all' && viewTeam !== 'local' && mine.includes(viewTeam);
   let ids = viewTeam === 'all' ? mine : (single ? [viewTeam] : []);
   ids = ids.filter(id => notesLines(id).length || (isMgr() && single));
-  const open = ids.length === 1, key = JSON.stringify([ids, open, isMgr(), ids.map(notesLines)]);
+  const open = false, key = JSON.stringify([ids, open, isMgr(), ids.map(notesLines)]);
   if(key === notesKey) return;                           // keep boxes as the person left them (open or closed)
   notesKey = key;
   $('notesSlot').innerHTML = ids.map(id => notesFor(id, open, true)).join('');
@@ -2132,6 +2132,7 @@ async function saveCase(){
   const addEv = k => events.push({k, by, uid: me ? me.uid : '', at});
   if(!prev) addEv('created');
   else{
+    if(!isPlanned(prev) && planned && date) addEv('planned');
     if(!isOperated(prev) && operated) addEv('operated');
     if(!isComp(prev) && operated && $('fComp').checked) addEv('complications');
     if(prev.complications === true && !(operated && $('fComp').checked)) addEv('resolved');
@@ -2171,11 +2172,12 @@ async function saveCase(){
   }
   rec.fieldStamps = stamps;
   if(form.id) rec.id = form.id;
-  if(prev && events.length === (prev.events || []).length){          // nothing changed in the status: note the edit itself
+  if(prev && events.length === (prev.events || []).length){          // nothing changed in the status: label what did change
     const keys = ['name','age','contact','history','diagnosis','procedure','team','consultant','priority','date','opNotes','followUp','compText','planned','operated','complications','discharged'];
-    const differs = keys.some(k => String(prev[k] ?? '') !== String(rec[k] ?? ''))
-      || (prev.pre || []).length !== rec.pre.length || (prev.post || []).length !== rec.post.length;
-    if(differs) rec.events = [...events, {k:'edited', by, uid: me ? me.uid : '', at}].slice(-60);
+    const changed = keys.filter(k => String(prev[k] ?? '') !== String(rec[k] ?? ''));
+    const imgsChanged = (prev.pre || []).length !== rec.pre.length || (prev.post || []).length !== rec.post.length;
+    const onlyFollowUp = !imgsChanged && changed.length === 1 && changed[0] === 'followUp' && !!rec.followUp;
+    if(changed.length || imgsChanged) rec.events = [...events, {k: onlyFollowUp ? 'observed' : 'edited', by, uid: me ? me.uid : '', at}].slice(-60);
   }
   const id = await dbPut(rec);
   const detailOpen = !$('detailSheet').hidden;
@@ -2187,10 +2189,27 @@ async function saveCase(){
 }
 
 /* ---------- detail ---------- */
+/* A quick action on the case page: write one field, add one history entry and queue the
+   same sync a normal save does, so the record and the team list stay in step. */
+async function quickWrite(id, patch, evKind, stampKeys){
+  const cur = await dbGet(id); if(!cur) return null;
+  const at = Date.now(), by = me ? myName() : (myDisplayName || 'This phone');
+  const stamps = JSON.parse(JSON.stringify(cur.fieldStamps || {}));
+  for(const k of stampKeys){
+    const list = Array.isArray(stamps[k]) ? stamps[k] : [];
+    stamps[k] = [...list, {by, uid: me ? me.uid : '', at}].slice(-6);
+  }
+  Object.assign(cur, patch);
+  cur.fieldStamps = stamps;
+  cur.events = [...(cur.events || []), {k: evKind, by, uid: me ? me.uid : '', at}].slice(-60);
+  cur.updated = Date.now(); cur.rev = Math.max(Date.now(), (cur.rev || 0) + 1); cur.dirty = !!pathOf(cur);
+  await dbPut(cur); scheduleSync();
+  return cur;
+}
 async function showDetail(id, push = true){
   const c = await dbGet(id); if(!c) return;
   freePool(detailUrls);
-  const p = prioOf(c), op = isOperated(c), comp = isComp(c), dis = isDischarged(c), synced = !!pathOf(c);
+  const p = prioOf(c), op = isOperated(c), comp = isComp(c), dis = isDischarged(c), synced = !!pathOf(c), planned = isPlanned(c);
   const grid = (arr, label, stamp = '') => arr?.length
     ? `<div class="imgs"><h3>${label}</h3>${stamp}<div class="thumbs">${arr.map((e, i) => e.blob
         ? `<button class="th" data-k="${label}" data-i="${i}" aria-label="${label} image ${i+1}"><img alt=""></button>`
@@ -2224,7 +2243,7 @@ async function showDetail(id, push = true){
     ${(c.events || []).length ? `<div class="imgs"><h3>History</h3><ul class="hist">${[...c.events].reverse().map(e => `<li>${esc(EV_LABEL[e.k] || e.k)} <span class="who">(${esc(eventWho(c, e))} ${dmy(e.at)}${e.at ? ' ' + hhmm(e.at) : ''})</span></li>`).join('')}</ul></div>` : ''}
     ${grid(c.pre, 'Pre-op imaging', fs('pre'))}
     ${op ? grid(c.post, 'Post-op imaging', fs('post')) : ''}
-    ${c.team ? notesFor(c.team, true, true) : ''}
+    ${c.team ? notesFor(c.team, false, true) : ''}
     ${op ? `<div class="d-post">
       <details class="fu" id="fuBox"><summary class="btn">Add post op follow up notes</summary>
         <div class="fu-body">
@@ -2233,6 +2252,23 @@ async function showDetail(id, push = true){
         </div>
       </details>
       ${(!dis && (!pathOf(c) || canDischargePath(pathOf(c)))) ? '<button class="btn" id="disBtn">Discharge case</button>' : ''}
+      ${(comp && !dis && (!pathOf(c) || canDischargePath(pathOf(c)))) ? '<button class="btn primary" id="resBtn">Complications resolved</button>' : ''}
+    </div>` : ''}
+    ${(!planned && !op) ? `<div class="d-post">
+      <details class="fu" id="planBox"><summary class="btn">Plan surgery</summary>
+        <div class="fu-body">
+          <label class="f">Date of operation<input type="date" id="planDate" value="${esc(c.date || today())}"></label>
+          <button class="btn primary" id="planSave">Save date</button>
+        </div>
+      </details>
+    </div>` : ''}
+    ${dis ? `<div class="d-post">
+      <details class="fu" id="cpBox"><summary class="btn">Complication</summary>
+        <div class="fu-body">
+          <label class="f">Complication<textarea id="cpText" rows="4" placeholder="infection, failure, adjacent segment">${esc(c.compText || '')}</textarea></label>
+          <button class="btn primary" id="cpSave">Save complication</button>
+        </div>
+      </details>
     </div>` : ''}
     <div class="actions"><button class="btn primary" id="editBtn">Edit case</button>${canFullCase(c) ? '<button class="btn danger" id="delBtn">Delete case</button>' : ''}</div>`;
   $('detailBody').querySelectorAll('button.th').forEach(t => {
@@ -2250,7 +2286,7 @@ async function showDetail(id, push = true){
     const list = Array.isArray(stamps.followUp) ? stamps.followUp : [];
     stamps.followUp = [...list, {by, uid: me ? me.uid : '', at}].slice(-6);
     cur.followUp = txt; cur.fieldStamps = stamps;
-    cur.events = [...(cur.events || []), {k:'edited', by, uid: me ? me.uid : '', at}].slice(-60);
+    cur.events = [...(cur.events || []), {k: txt ? 'observed' : 'edited', by, uid: me ? me.uid : '', at}].slice(-60);
     cur.updated = Date.now(); cur.rev = Math.max(Date.now(), (cur.rev || 0) + 1); cur.dirty = !!pathOf(cur);
     await dbPut(cur); scheduleSync(); toast('Follow up notes saved');
     await refresh(); showDetail(id, false);
@@ -2268,6 +2304,35 @@ async function showDetail(id, push = true){
     cur.events = [...(cur.events || []), {k:'discharged', by, uid: me ? me.uid : '', at}].slice(-60);
     cur.updated = Date.now(); cur.rev = Math.max(Date.now(), (cur.rev || 0) + 1); cur.dirty = !!pathOf(cur);
     await dbPut(cur); scheduleSync(); toast('Case discharged');
+    await refresh(); showDetail(id, false);
+  };
+  if($('planSave')) $('planSave').onclick = async () => {        // Unplanned -> Planned: set the date of operation
+    const d = $('planDate').value;
+    if(!d){ toast('Choose the date of operation'); $('planDate').focus(); return; }
+    const cur = await quickWrite(id, {date: d, planned: true}, 'planned', ['date']);
+    if(!cur) return;
+    toast('Operation date saved');
+    cat = sectionOf(cur);
+    await refresh(); showDetail(id, false);
+  };
+  if($('cpSave')) $('cpSave').onclick = async () => {            // Discharged -> Complicated: record the complication
+    const txt = $('cpText').value.trim();
+    if(!txt){ toast('Write the complication'); $('cpText').focus(); return; }
+    const cur = await quickWrite(id, {compText: txt, complications: true, discharged: false}, 'complications', ['compText', 'complications', 'discharged']);
+    if(!cur) return;
+    toast('Complication saved');
+    cat = sectionOf(cur);
+    await refresh(); showDetail(id, false);
+  };
+  if($('resBtn')) $('resBtn').onclick = async () => {            // Complicated -> Discharged: the complications are resolved
+    const cur0 = await dbGet(id); if(!cur0) return;
+    const pth = pathOf(cur0);
+    if(pth && !canDischargePath(pth)){ toast('Only a specialist, the consultant or the manager can discharge a case'); return; }
+    if(!confirm(`Mark the complications of ${cur0.name} as resolved and discharge the case?`)) return;
+    const cur = await quickWrite(id, {discharged: true}, 'discharged', ['discharged']);
+    if(!cur) return;
+    toast('Complications resolved. Case discharged');
+    cat = sectionOf(cur);
     await refresh(); showDetail(id, false);
   };
   if($('delBtn')) $('delBtn').onclick = async () => {
